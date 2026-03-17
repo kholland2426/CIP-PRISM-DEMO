@@ -1,0 +1,1154 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CIP Payroll PRISM &mdash; Interactive Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0C245C;
+  --blue:#163D9B;
+  --header-blue:#2B52C8;
+  --gold:#FFCC49;
+  --teal:#008374;
+  --light-blue:#A2D2FA;
+  --bg:#F4F6F6;
+  --bg-alt:#E8ECEC;
+  --white:#FFFFFF;
+  --text:#0C245C;
+  --text-soft:#4A5568;
+  --text-light:#718096;
+  --border:#CBD5E0;
+  --shadow:0 4px 24px rgba(12,36,92,.10);
+  --shadow-lg:0 8px 40px rgba(12,36,92,.16);
+  --radius:12px;
+  --radius-sm:8px;
+}
+html,body{height:100%;font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+.app{display:flex;flex-direction:column;height:100vh}
+
+/* CLIENT SETUP OVERLAY */
+#clientSetup{
+  position:fixed;inset:0;background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);
+  z-index:9999;display:flex;align-items:center;justify-content:center;
+}
+.cs-card{
+  background:white;border-radius:20px;padding:48px 52px;max-width:480px;width:90%;
+  text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.35);
+}
+.cs-logo{height:40px;object-fit:contain;margin-bottom:28px}
+.cs-title{font-family:'Montserrat',sans-serif;font-size:26px;font-weight:800;color:var(--navy);margin-bottom:8px}
+.cs-sub{font-size:14px;color:var(--text-soft);margin-bottom:32px;line-height:1.6}
+.cs-label{font-size:12px;font-weight:700;color:var(--text-soft);text-align:left;margin-bottom:6px;letter-spacing:.4px}
+.cs-input{
+  width:100%;padding:14px 18px;border:2px solid var(--border);border-radius:10px;
+  font-size:16px;font-family:'Inter',sans-serif;color:var(--navy);margin-bottom:20px;
+  outline:none;transition:border-color .2s;
+}
+.cs-input:focus{border-color:var(--blue)}
+.cs-btn{
+  width:100%;padding:14px;border-radius:10px;border:none;
+  background:var(--blue);color:white;font-size:15px;font-weight:700;
+  font-family:'Montserrat',sans-serif;cursor:pointer;transition:background .2s;
+}
+.cs-btn:hover{background:var(--navy)}
+.cs-skip{margin-top:14px;font-size:12px;color:var(--text-light);cursor:pointer;text-decoration:underline}
+
+/* PROPOSAL MODAL */
+#proposalModal{
+  position:fixed;inset:0;background:rgba(12,36,92,.6);z-index:8000;
+  display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);
+}
+#proposalModal.open{display:flex}
+.pm-card{
+  background:white;border-radius:16px;max-width:560px;width:90%;
+  max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);
+}
+.pm-header{
+  background:linear-gradient(135deg,var(--navy),var(--blue));
+  padding:28px 32px;border-radius:16px 16px 0 0;color:white;position:relative;
+}
+.pm-close{
+  position:absolute;top:16px;right:16px;width:32px;height:32px;
+  background:rgba(255,255,255,.15);border:none;border-radius:8px;
+  color:white;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;
+}
+.pm-close:hover{background:rgba(255,255,255,.25)}
+.pm-title{font-family:'Montserrat',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px}
+.pm-sub{font-size:13px;opacity:.8}
+.pm-body{padding:32px}
+.pm-field{margin-bottom:20px}
+.pm-field label{display:block;font-size:12px;font-weight:700;color:var(--text-soft);margin-bottom:7px;letter-spacing:.4px;text-transform:uppercase}
+.pm-field input,.pm-field select{
+  width:100%;padding:11px 14px;border:2px solid var(--border);border-radius:8px;
+  font-size:14px;font-family:'Inter',sans-serif;color:var(--navy);outline:none;transition:border-color .2s;
+}
+.pm-field input:focus,.pm-field select:focus{border-color:var(--blue)}
+.pm-modules{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pm-mod{
+  display:flex;align-items:center;gap:9px;
+  background:var(--bg);border:2px solid transparent;border-radius:8px;
+  padding:10px 13px;cursor:pointer;transition:all .15s;
+}
+.pm-mod:hover{border-color:var(--light-blue)}
+.pm-mod.checked{border-color:var(--blue);background:#EEF2FF}
+.pm-mod input[type=checkbox]{accent-color:var(--blue);width:15px;height:15px;cursor:pointer}
+.pm-mod span{font-size:13px;font-weight:500;color:var(--navy)}
+.pm-submit{
+  width:100%;padding:14px;border-radius:10px;border:none;
+  background:var(--blue);color:white;font-size:15px;font-weight:700;
+  font-family:'Montserrat',sans-serif;cursor:pointer;transition:background .2s;margin-top:8px;
+}
+.pm-submit:hover{background:var(--navy)}
+.pm-success{
+  text-align:center;padding:40px 32px;
+}
+.pm-success .ps-icon{font-size:52px;margin-bottom:16px}
+.pm-success h3{font-family:'Montserrat',sans-serif;font-size:20px;font-weight:800;color:var(--navy);margin-bottom:8px}
+.pm-success p{font-size:14px;color:var(--text-soft);line-height:1.6}
+
+/* TOP BAR */
+.topbar{
+  background:var(--header-blue);
+  color:var(--white);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;height:60px;flex-shrink:0;
+  box-shadow:0 2px 12px rgba(0,0,0,.2);z-index:200;
+}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.logo-wrap img{height:34px;object-fit:contain}
+.logo-wrap{display:flex;align-items:center}
+.demo-badge{
+  background:var(--gold);color:var(--navy);
+  font-size:10px;font-weight:800;letter-spacing:1.5px;
+  padding:3px 10px;border-radius:20px;text-transform:uppercase;
+  font-family:'Montserrat',sans-serif;
+}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.btn-speaker{
+  display:flex;align-items:center;gap:6px;
+  padding:8px 16px;border-radius:8px;border:2px solid rgba(255,255,255,.3);
+  background:transparent;color:var(--white);cursor:pointer;
+  font-size:12px;font-weight:600;letter-spacing:.5px;
+  font-family:'Inter',sans-serif;transition:all .2s;
+}
+.btn-speaker:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.6)}
+.btn-speaker.active{background:var(--teal);border-color:var(--teal)}
+.slide-counter{
+  font-size:12px;color:rgba(255,255,255,.7);
+  font-family:'Montserrat',sans-serif;font-weight:500;
+  background:rgba(255,255,255,.12);padding:6px 14px;border-radius:20px;
+}
+
+/* SECTION NAV */
+.section-nav{
+  background:var(--white);border-bottom:2px solid var(--bg-alt);
+  display:flex;align-items:stretch;overflow-x:auto;flex-shrink:0;
+  scrollbar-width:none;height:52px;
+}
+.section-nav::-webkit-scrollbar{display:none}
+.section-nav button{
+  display:flex;align-items:center;gap:7px;
+  padding:0 18px;border:none;background:none;cursor:pointer;
+  font-size:12px;font-weight:500;color:var(--text-soft);
+  font-family:'Inter',sans-serif;border-bottom:3px solid transparent;
+  transition:all .15s;white-space:nowrap;flex-shrink:0;
+}
+.section-nav button:hover{color:var(--blue);background:#f0f4ff}
+.section-nav button.active{color:var(--blue);border-bottom-color:var(--blue);background:#f0f4ff;font-weight:600}
+.section-nav button .nav-num{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--bg-alt);color:var(--text-light);
+  font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+}
+.section-nav button.active .nav-num{background:var(--blue);color:var(--white)}
+
+/* MAIN */
+.main{display:flex;flex:1;overflow:hidden}
+
+/* SLIDE PANEL */
+.slide-panel{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.slide-viewport{
+  flex:1;overflow-y:auto;padding:28px 32px 100px;
+  scrollbar-width:thin;scrollbar-color:var(--bg-alt) transparent;
+}
+.slide-viewport::-webkit-scrollbar{width:6px}
+.slide-viewport::-webkit-scrollbar-thumb{background:var(--bg-alt);border-radius:3px}
+
+/* SLIDES */
+.slide{display:none;animation:fadeIn .3s ease}
+.slide.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Title slide */
+.title-slide{
+  min-height:calc(100vh - 200px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:40px 20px;
+}
+.title-slide .hero-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--gold);color:var(--navy);
+  padding:6px 18px;border-radius:20px;
+  font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+  font-family:'Montserrat',sans-serif;margin-bottom:28px;
+}
+.title-slide h1{
+  font-family:'Montserrat',sans-serif;font-size:52px;font-weight:800;
+  color:var(--navy);line-height:1.1;margin-bottom:16px;
+}
+.title-slide h1 span{color:var(--blue)}
+.title-slide .subtitle{font-size:20px;color:var(--text-soft);max-width:560px;line-height:1.6;margin-bottom:40px;}
+.title-slide .client-pill{
+  background:var(--navy);color:var(--white);
+  padding:12px 28px;border-radius:50px;
+  font-size:14px;font-weight:600;letter-spacing:.5px;margin-bottom:48px;
+}
+.title-slide .agenda{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:800px;width:100%;}
+.agenda-item{
+  background:var(--white);border-radius:var(--radius);padding:20px;
+  border:1px solid var(--bg-alt);border-top:3px solid var(--blue);
+  text-align:left;box-shadow:var(--shadow);
+}
+.agenda-item .ai-num{
+  width:28px;height:28px;border-radius:8px;background:var(--blue);
+  color:var(--white);font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Montserrat',sans-serif;margin-bottom:10px;
+}
+.agenda-item .ai-title{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:4px}
+.agenda-item .ai-sub{font-size:11px;color:var(--text-light)}
+
+/* Standard slide */
+.slide-header{margin-bottom:28px}
+.slide-eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--teal);font-family:'Montserrat',sans-serif;margin-bottom:8px;
+}
+.slide-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.slide-title{font-family:'Montserrat',sans-serif;font-size:32px;font-weight:800;color:var(--navy);line-height:1.2;margin-bottom:10px}
+.slide-desc{font-size:15px;color:var(--text-soft);line-height:1.6;max-width:700px}
+
+/* Screen mockup */
+.mockup-wrap{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-lg);border:1px solid var(--border);overflow:hidden;margin-bottom:24px;}
+.mockup-browser-bar{background:#f1f3f5;border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:8px;}
+.browser-dots{display:flex;gap:5px}
+.browser-dot{width:11px;height:11px;border-radius:50%}
+.browser-dot.red{background:#ff5f56}.browser-dot.yellow{background:#ffbd2e}.browser-dot.green{background:#27c93f}
+.browser-url{flex:1;background:var(--white);border:1px solid var(--border);border-radius:5px;padding:4px 12px;font-size:11px;color:var(--text-light);}
+
+/* Feature grid */
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+.feature-grid.cols3{grid-template-columns:1fr 1fr 1fr}
+.feature-card{background:var(--white);border-radius:var(--radius);padding:22px;border:1px solid var(--bg-alt);box-shadow:var(--shadow);border-top:3px solid transparent;transition:all .2s;}
+.feature-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.feature-card.accent-blue{border-top-color:var(--blue)}
+.feature-card.accent-teal{border-top-color:var(--teal)}
+.feature-card.accent-gold{border-top-color:var(--gold)}
+.feature-card.accent-navy{border-top-color:var(--navy)}
+.fc-icon{width:40px;height:40px;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.fc-icon.blue{background:#EEF2FF}.fc-icon.teal{background:#E6F4F2}.fc-icon.gold{background:#FFFBEB}.fc-icon.navy{background:#EEF0F7}
+.fc-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:6px;font-family:'Montserrat',sans-serif}
+.fc-body{font-size:13px;color:var(--text-soft);line-height:1.6}
+
+/* Pills */
+.pill-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.pill{display:flex;align-items:center;gap:7px;background:var(--white);border:1px solid var(--bg-alt);padding:8px 16px;border-radius:50px;font-size:12px;font-weight:600;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.pill .pill-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);flex-shrink:0}
+.pill .pill-dot.blue{background:var(--blue)}.pill .pill-dot.gold{background:var(--gold)}
+
+/* Callout */
+.callout{background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:var(--radius);padding:24px 28px;color:var(--white);margin-bottom:24px;display:flex;align-items:flex-start;gap:16px;}
+.callout-icon{font-size:28px;flex-shrink:0;margin-top:2px}
+.callout-title{font-family:'Montserrat',sans-serif;font-size:16px;font-weight:700;margin-bottom:6px}
+.callout-body{font-size:13px;line-height:1.7;opacity:.9}
+
+/* Wizard steps */
+.wizard-steps{display:flex;align-items:center;gap:0;margin-bottom:28px;overflow:hidden;border-radius:var(--radius-sm)}
+.wizard-step{flex:1;padding:12px 8px;text-align:center;font-size:11px;font-weight:600;background:var(--bg-alt);color:var(--text-light);border-right:1px solid var(--border);}
+.wizard-step:last-child{border-right:none}
+.wizard-step.done{background:var(--teal);color:var(--white)}
+.wizard-step.current{background:var(--blue);color:var(--white)}
+.wizard-step .step-num{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.2);font-size:10px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:3px;}
+.wizard-step.done .step-num::after{content:'\2713'}
+
+/* Dashboard */
+.dash-mock{background:var(--bg);padding:20px;border-radius:0 0 var(--radius) var(--radius)}
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.dash-stat{background:var(--white);border-radius:var(--radius-sm);padding:16px;border-left:3px solid var(--blue)}
+.dash-stat.teal{border-left-color:var(--teal)}.dash-stat.gold{border-left-color:var(--gold)}.dash-stat.navy{border-left-color:var(--navy)}
+.ds-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-light);margin-bottom:6px}
+.ds-value{font-size:22px;font-weight:800;color:var(--navy);font-family:'Montserrat',sans-serif}
+.ds-sub{font-size:10px;color:var(--text-light);margin-top:3px}
+.dash-row{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.dash-card{background:var(--white);border-radius:var(--radius-sm);padding:16px}
+.dc-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-light);margin-bottom:12px}
+.dc-item{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bg);font-size:12px}
+.dc-item:last-child{border-bottom:none}
+.dc-name{font-weight:500;color:var(--navy)}
+.dc-badge{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700}
+.dc-badge.green{background:#E6F9F0;color:#059669}.dc-badge.blue{background:#EEF2FF;color:var(--blue)}.dc-badge.amber{background:#FFFBEB;color:#D97706}
+
+/* Action list */
+.action-list{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.action-item{display:flex;align-items:flex-start;gap:14px;background:var(--white);border-radius:var(--radius-sm);padding:16px 20px;border:1px solid var(--bg-alt);box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.action-num{width:28px;height:28px;border-radius:8px;background:var(--blue);color:var(--white);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;flex-shrink:0;}
+.action-content .ac-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:3px}
+.action-content .ac-desc{font-size:12px;color:var(--text-soft);line-height:1.5}
+
+/* Benefits */
+.benefits-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.benefit-card{background:var(--white);border-radius:var(--radius-sm);padding:16px;border:1px solid var(--bg-alt);text-align:center;transition:all .2s;cursor:pointer;}
+.benefit-card.selected{border-color:var(--blue);background:#EEF2FF;box-shadow:0 0 0 2px var(--blue)}
+.benefit-card .bc-icon{font-size:28px;margin-bottom:8px}.benefit-card .bc-name{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:4px}.benefit-card .bc-cost{font-size:11px;color:var(--teal);font-weight:600}
+
+/* Performance */
+.perf-review{background:var(--white);border-radius:var(--radius);padding:20px;border:1px solid var(--bg-alt);margin-bottom:20px}
+.perf-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.perf-employee{display:flex;align-items:center;gap:12px}
+.perf-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--teal));display:flex;align-items:center;justify-content:center;color:var(--white);font-weight:700;font-size:16px;}
+.perf-name{font-size:14px;font-weight:700;color:var(--navy)}
+.perf-role{font-size:11px;color:var(--text-light)}
+.perf-status{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;background:#EEF2FF;color:var(--blue)}
+.rating-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bg)}
+.rating-row:last-child{border-bottom:none}
+.rating-label{font-size:13px;color:var(--text-soft)}
+.rating-stars{display:flex;gap:3px}
+.star{font-size:16px;color:var(--gold)}.star.empty{color:var(--bg-alt)}
+
+/* Strengths */
+.strengths-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.strength-item{background:var(--white);border-radius:var(--radius);padding:22px;border:1px solid var(--bg-alt);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:flex-start;gap:10px;transition:all .2s;}
+.strength-item:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.si-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--navy));display:flex;align-items:center;justify-content:center;font-size:22px;}
+.si-title{font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:var(--navy)}
+.si-body{font-size:12px;color:var(--text-soft);line-height:1.6}
+
+/* Speaker panel */
+.speaker-panel{width:0;background:var(--navy);color:var(--white);display:flex;flex-direction:column;overflow:hidden;transition:width .3s ease;flex-shrink:0;border-left:3px solid var(--gold);}
+.speaker-panel.open{width:380px}
+.sp-header{padding:20px 22px 16px;border-bottom:1px solid rgba(255,255,255,.1);flex-shrink:0;}
+.sp-title{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:4px;}
+.sp-subtitle{font-size:11px;color:rgba(255,255,255,.5)}
+.sp-body{flex:1;overflow-y:auto;padding:20px 22px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent}
+.sp-body::-webkit-scrollbar{width:4px}
+.sp-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:2px}
+.sp-section{margin-bottom:24px}
+.sp-section-title{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid rgba(255,193,73,.25);}
+.sp-script{font-size:13px;line-height:1.8;color:rgba(255,255,255,.88);}
+.sp-script p{margin-bottom:10px}
+.sp-tip{background:rgba(255,255,255,.06);border-left:3px solid var(--teal);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:10px 14px;margin-top:14px;font-size:11px;color:rgba(255,255,255,.7);line-height:1.6;}
+.sp-tip strong{color:var(--gold);font-size:10px;letter-spacing:.8px;text-transform:uppercase;display:block;margin-bottom:4px}
+
+/* Bottom nav */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--bg-alt);display:flex;align-items:center;justify-content:space-between;padding:12px 28px;z-index:150;box-shadow:0 -4px 20px rgba(0,0,0,.08);}
+.nav-btn{display:flex;align-items:center;gap:8px;padding:10px 22px;border-radius:50px;border:2px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer;font-size:13px;font-weight:700;font-family:'Inter',sans-serif;transition:all .2s;}
+.nav-btn:hover{background:var(--blue);color:var(--white)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed;border-color:var(--border);color:var(--text-light)}
+.nav-btn:disabled:hover{background:transparent;color:var(--text-light)}
+.nav-btn.primary{background:var(--blue);color:var(--white);border-color:var(--blue)}
+.nav-btn.primary:hover{background:var(--navy);border-color:var(--navy)}
+.nav-center{display:flex;align-items:center;gap:8px}
+.progress-dots{display:flex;gap:6px}
+.prog-dot{width:8px;height:8px;border-radius:50%;background:var(--bg-alt);cursor:pointer;transition:all .2s;}
+.prog-dot.active{background:var(--blue);width:24px;border-radius:4px}
+.prog-dot:hover:not(.active){background:var(--light-blue)}
+
+/* Utility */
+.section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-light);margin-bottom:14px;font-family:'Montserrat',sans-serif;}
+</style>
+</head>
+<body>
+
+<!-- CLIENT SETUP OVERLAY -->
+<div id="clientSetup">
+  <div class="cs-card">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAggAAACKCAYAAADPG7KZAAAACXBIWXMAAA7EAAAOxAGVKw4bAAADYWlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSfvu78nIGlkPSdXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQnPz4KPHg6eG1wbWV0YSB4bWxuczp4PSdhZG9iZTpuczptZXRhLyc+CjxyZGY6UkRGIHhtbG5zOnJkZj0naHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyc+CgogPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9JycKICB4bWxuczpBdHRyaWI9J2h0dHA6Ly9ucy5hdHRyaWJ1dGlvbi5jb20vYWRzLzEuMC8nPgogIDxBdHRyaWI6QWRzPgogICA8cmRmOlNlcT4KICAgIDxyZGY6bGkgcmRmOnBhcnNlVHlwZT0nUmVzb3VyY2UnPgogICAgIDxBdHRyaWI6Q3JlYXRlZD4yMDI1LTA5LTI0PC9BdHRyaWI6Q3JlYXRlZD4KICAgICA8QXR0cmliOkV4dElkPmI3NWI3NjQzLTg0NWMtNDIwZi1hN2U4LTNkZDkxNzdlNDU1NTwvQXR0cmliOkV4dElkPgogICAgIDxBdHRyaWI6RmJJZD41MjUyNjU5MTQxNzk1ODA8L0F0dHJpYjpGYklkPgogICAgIDxBdHRyaWI6VG91Y2hUeXBlPjI8L0F0dHJpYjpUb3VjaFR5cGU+CiAgICA8L3JkZjpsaT4KICAgPC9yZGY6U2VxPgogIDwvQXR0cmliOkFkcz4KIDwvcmRmOkRlc2NyaXB0aW9uPgoKIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PScnCiAgeG1sbnM6ZGM9J2h0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvJz4KICA8ZGM6dGl0bGU+CiAgIDxyZGY6QWx0PgogICAgPHJkZjpsaSB4bWw6bGFuZz0neC1kZWZhdWx0Jz5DSVAgUGF5cm9sbCBMb2dvIC0gMTwvcmRmOmxpPgogICA8L3JkZjpBbHQ+CiAgPC9kYzp0aXRsZT4KIDwvcmRmOkRlc2NyaXB0aW9uPgo8L3JkZjpSREY+CjwveDp4bXBtZXRhPgo8P3hwYWNrZXQgZW5kPSdyJz8+xCA6NAAAIABJREFUeJztfQmcXFWV962q7qS7qjpLJ4GwJL1UdUJEkEVUHEaRERFBkTXpqsoCAQSydld19qS7q7oTQEFEENQRkiAfLuMy34wLOpAO4DoDZBFc0Bn9vmHUTxRlS7q2951z7r1vqXpVXVXpTjrh/H+/83uvtvfuW+qd/z2rEAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDMaoorE9AtIp/LD0tUSO9HAYDAaDwWAcSQTDi0QgvBCJgacpvNArjrsM3ov6/O0xMbEtJnDJYDAYDAbjTYJAGK0F1wh/2wIRCEV9Da0RAQRBGIaBBEG0n3E5vu+1vr/wSA6XwWAwGAzG4UDzWz5GBKCpY7EHlmLCrM6JsOwF2QOysKkDiUMMSEPMB689gTAQiI7OIz1sBoPBYDAYo41J8xaJprkxEQhHPUFS/BERDC0SgfbIVUACfhkIxwx434DPDSAHj8N77wSCgEQCpQ7jE/xAGhrhNYPBYDAYjKMcDW1R0dASFY2tC5Ac+EBEkOIOom8Dxf9dECIGwVA0A+tZIAfZoCQJINH7A+2dJ5CVYfZV8HskFgtFsC0G2+D4BAaDwWAwjjoE2mHmf+J8MWlWFGf+PnovTNaAZpBPKjKA5CBL65IkoAUhD+9n4P08vQ5FX4JtdYkTLvGq33uBXHiDc2440ofIYDAYDAajWgQ7FiJJ8AY6QKGHYuJtnf8IRCF6Eyj//0ELAVkNwmQ1yKvXeVyXr8l6gMt0QK4bKj7hQ0g8gCCgFcIH6x50QzSFFx3pw2UwGAwGg1EKwY6IwIDCxraIB4gAKPAIvEez/gtAfqLdCfBZWpIBIgkmKdCiXufl96M5WM8oQoG//Wpje2QOpUe2RmRaZNsC0dgyXwRgyWAwGAwGY5wAiYC/FWb2syOUtjhxdifGC+D77fD6YeVKQEGLQQ4DEYMhIABhJzFwkoRYXpIH04KQDeJv5esDIIP+1lgTpkVOnrdUZkXM4SJLDAaDwWCMGwSBIARaomLq9PmUdVB/cqRRpS2+RmQgjIodYw7MgMQiq0FpkdYEZT3AZUYRCCQKvw2EIrGmedfKbIeOTjHprVEKYmQwGAwGg3GEEWzrFGLe9WLWyR/C+IBrQFn/KmBZAjJWXAFaDWIVEoNCi0LUblEwiQLFL4SiQ5gWGTwlJlMpW5kgMBgMBoNxxIF1ClS9gptNK4FyJ9gDEGshBu6uBxmfEJAuB2VRiB5obIuc4JdBjJ4jfU4YDAaDwXjTA5R0HVY+BOlV8QYHFVEYNWJQ6HZQRMEe0PhGQ1ukVTZ+ijBBYDAYDAbjSMNmQdioMg/S5E4I1eZOqNiaYCMgiiC0MEFgMBgMBmOcwGZB2KgsCOmxJgfO2AQmCAwGg8FgjDswQagRk5fIipMhHHPU48cqkaEoNqhyE68/HMHvUFqpOPGKUR1KA9aRaL1K+FuuhqWb2D4LXV3xdr2tWK9C/d51u5UL/b4FttPWKTyzOKWVwWAwxj2YIFSOQGi+CIaw/HTUGwxH65rmLPQ0ts5HgoDvkQRKiF8WoRKT5i7yBKVbBwhFhLI2Aq21tcT2h68HuQ57W8B4FtZhhcoRpM4fXujBQlXl2nAHqecGSkRUsM0qJeZrCsdgrHjfwXkIKwLVjp0/4Vy1RcWkeeOw++fgWiH61gjR2yOXfT3VSS/8pj8uxK03HbljSKpxVDJWXA6srn1ffRXsyzyXaw792MztjnR8+vNu9bvuys5JuXOVhOs6sP7Qj2E0sOlGuM+65ZiScQ9Jf9wLS698nfDQfYifp0D6V4zevntvKf//cHzWdWj7quT/qK/r7d2jc3xvRjBBGBn1LRG0FoBij/mCLZ1EBFCBNnUsFA2tV9c3tEVngoJ7hx/LSYeinSCLQa4FiYBcGghF3tUYjpw0sSUyoWnOIiIZVHOi/RrZxAqOuX76R6oaEypvf3gp/J4IAjXRqkT8khx4qiAIoyzUCpyWRJ7CikAByWromE/VNeH8+PBewM+OOJLdWjzwQPUdmiR88ICug4czis96aMP2B5WiGm2gMlgPsoaUQjXjrZPjS4AiSVSxP3hw98NxDHR7aRuV70+YUg0GElJwrNXsbyvsZ7ALj63acZa4rrQN+7X1mPfO4BgrqGRCEwIv3V8Dazyib7V+T5iEgCQhSdGGlbjuU/eEB67XIe6/R0rl581T0/Wu5f/Yr85Bf5X7YjBBKIfJ7deRtaCJlDgoTDxPxy9AV8HZMOYEyJdBfkFFpShtM2qUEPzsDZAXQL4GynAd1n4QrZf5sGqln8paL8Q22p5Jp1ZWBwJJymSQSZJsREHuBrkV5PYSgp99GuQ9yqrhLbNtj7KIzILv3aZ+f1uZbVcjuJ1BkM1wn60AEjAfzu27Gtui0y8QdxMxwfFNaOtEIuWDc+OZOe8I1sbQDyNc2pVYTZKwP8wt2Qwzr/6ET870DnFmVYgt8ND+GiiLj3dZs8ZKxZqFVravgS5JDkhRVHm+UMnXojDkbzxVH9sgEQQPXZNRua6Oc6YU8ypB5CEF13UslNOnr5XXB5VgX7dFAAZwZr0KiEr3ZHivHfZ9OizPAHkLfH6i6O1uFDsGrHuRLAk9sJ1uSdRW9Fc3jmTCIgm1nL+q9lXD/5EJQu2olSAEbEuSDiUFnx1tBAFjCvxSyGIgrQUxNH23BGWmx7MBWU3S7ZjweLD/RFZJLuhSXMpGHPaDbAEl2CobZEXIooClrxtbYQxtpX312DejKbzI00QWgei3KiJkUjZRKe1wrK70tqOy+2Y4+u5A2PU4R4EcKqEqm3Q+/wrrP4LlJ0A+UNc2fyK5c9rxOOGctEXpfATbD7NVwZrpvA0egneBfLxG+QQ8jD8O20nBcj3IjSAXgrTQfvoT8gGW6pHm4L5RmnXidrdu0LPsW2Acd4PcPsJYbwP5DIz1Eqnou6UlYSSgsvnEv8D3N+L6Ctu+PlFmX3eAbIPxTalaYWxCMpKQY+uPXwrLe9XYR7oWd8IxtcK5xnEuhtefruCclJdUYhC2tQlkOcilMJ65om9ZnSQgcA5vXyuIKKTWC5OU1HQ9YVv9XUpJkgVAbmvDKiRJ54CsAfkyyD6Ql0EOgGSUDMNvXofliyBPwO/gfMVjML4TgSDIcW79nCSrgzDGwR5R2XXv1taSFuteL3u+PgnfPdUkoNWguv/jJ+i6puInm0SSUR2qJQgmAaD2zpIUBFtBiZwckQLrmiiY3zlKCMIJb7lOTAJFjcGGE9sXkMUAiEIIxncfyKvBkONYsJhURlkH8hUKfheLQ2Uc5zMUfQXkrkB75yxU3u94YD4qRqmk57grRCQuTaGFHhCccT8ctPpcpN0kKC0Y+J0uZUEoTRBCQBDkd84BGQ7KiprDpbZdi2A6LVXUDBGJkudUNgDT5OlXRJ7aOmciQWuY1YkEytvUERVT5tUWs1ETpLkYlwvhAWPAw92Qy1oEfptEidvlDZCfgmwDpXKaORvF/Q7YZqW1Qj9Qk/HZtL+qxhr/mbj7diH+vk3O3EbcV5cyW9MxrK9sf+p8Jru7pOKE36+t8PomlbLsX9UA+/o/VRzXL8XgqgmKND16aNfU3KY6DlPSIM+B3AuK9z1iq4pVILKlFGp/FdYi7eq5tUveG0QScPzdMxUp2GPum46nlNg+N78f/xvI10AuFQNbJKmUlglpYRkYgSRIVxku3zPyNTfP9dVKafsqPwmitv9jMv4O0wXDqA6VEgRXYtAOxGBWxGh8+2Kj/sqPgdwE60voPfxsJKIwXggCKkOMrp/Qcg1aC3zoD69rWVAP7/eDvK6tBQFSaNSXQir8ChpXFRyrriKpCQM2scrYvvMK7Ltr0jw5c4bXvslz3R+WSB6awooghKNfMsfnTuryRGjkerwKC8I7ArIjp1HJMVZoOTCLZAXUubOdzyx2C1WWF3nfhKJ/BtngPzFCbh4Majz+bUCajjtMbgfLP361fKAmDoKkaxNQGimUBEoWJG89rOmBnQP5J3jon0LWhC09KsgsIYOtqsXgGvsDdZVSHm9UNE65hO93n6uOf2QzecoMjhMisQFnuHvlA7rsOTtoKu3UmolSOVUY82Ad27Xq2A6UP/c4DiIjF9Hvtq0TNNuW+y/z20quq1pPJTKO62qRhidh/QIiBn1dSql2VzpDV4L3Qo9Uxn3kPhiAbf7ZUsq0T20tyCnJm5LCZSKv3s+a92HSQVx/TBaQVLd2HfjIHdNb5tpbBOFcdS4yZc7XsNrPR0wiXA2q+z/ieYD7K36WeQ8zqsNIBMGNGNDr2REjMG+hUX/NTYbY0m2Ij6+RAuv4Hn5G37H/poAojAeCEFDZB2TK7ljoDVJMAMUY7LOZ19OWgqfjOGRlSdsjpRjTloV0wDS9R4f8ocjsgAwWrDv+rYuLx32UEoSSIs+F2QyMzkmYyIImCs/ANToNx97UEfXd9/BGIU46DOmS1gPpGvUQlg/dsrM0F8EHs3xAG9ZDO6Ef3vCwjmdsCiVNCh3NvptX44zOQwShv0qSQCZ/UILbiCg8qRShVAilZ5h5UnD4cJXK/Q5zptdfgTLb1GUp7lRisdpXxjxe5/6U4tJKKr7ItCKMfF1ASd6sj/M/zGMzz7X9eOicZtR3HiMf/cAaLy2RkMn3M1VfU30MJHG5r6RDclJJwT1jztgT94kNy30q00Aq1nLuBisoz0sWGkmgroDf/c5mLcB9ZK39q+MuPt/acqCucdy6L+X9l7VZFr4C781U4/OJXiSpCXdrlkUQ3m3+N1z/I/ReTp2ry2qyIFT8f9Tv0X/rbCYINaIcQXC1GrRI68CEi643PGu7DHFrjyFu65EkAQXX4T38bMIHr5dWBviNG0k40gRB9X6g/g+BjoWUZgdk4Tqa2UtlnVbK2wiOUenpgG5kJddzdP6lmf0P/rboueiHb4JZ84xTF4oZpy2yrtuxRhAKzgmN2erZkVbvH/C3xS6hDJJwzHccnJMpc5aM7U0yWgShJHHQD1RTWaZts7l7ad8vN0tykKwiy4G+r2b9/d1nOB/cI4xf7lsrtd+I5OpGkMrcDPKcKelCC8izimhklaK271spViQI9Nm/iyvvEuLJ88WIUfXWdfmwbfv5omtjzp7puuHr98vfYbR/z2gQhNJEyySFJBnbGJ6Ez4IiFbcsCW7WGYyRkPEKkhysvR2/f7dFDIhIqvsxrs9nlfemSSS0lSFrIwp/hHvn/TIgEAhKX8J9nEwQjl2UIghFxKBNKvqGv7vW8K5YaYitCUkOBhOG9+YV5FpAV4P3phX0Hn0G38Hv4m+IWLQVuh2OLEEItJO1QEyaC+SAzgFG1ke1ksoEKmhWVcJ14Cp2q4lzG9QKW39O10CtZwPt0QuJJHTEvNNOWywaZi+QYz+GCULBudUWBN3YywASdwkdQwhrKiykglVjhrEmCM4HWl6Zi1E5ZxRR2Eam3v6EV2yrIhZB+pG1CT6llEqpmbyL0nAo1UuqMgdv7bLve77ad9acuRbOwLUVQRKIDyvFWXpfOPse7PEoBf99U8EnNekoUBKW9eDb5E8fTHgpFXBMCUIRUdBKc1itPy6SN3hE3yp34pVKaFHKF0la/FHbucyaxzsa96PDqkDXPy0ssnitqWCRJPQWWJKYIBy7cCcIakbbIR/OGFPgP2OR4VuyTJ78W5WVILHamPgPSyV5aLUE3/PEVxlim/we/gZ/6z9jcWF8whElCI0tMdE0J+YNdhA56FXdK3NqJm/6yYsVbjSvyJMVSyCVOi7dFGk2aFkj9Oy4KHahgGxohZgGEnMRKkQYp3fCrPFFEBS5MVT/jvTIYgYqZgI6niOsskJc4jns18B2Tg74Q5HTVGEq7/ggCHbTrun/dRObwiiY8dlfyxm8VtAfUmlaPrGpQv88+ZBXwEx8OeblP2fbZuUKw3QzxHeISuMQNNACcPW9QnT34+9+rM5N1prp2vfjcAF8TyrxHk/JfVkK6TylMC0fe9Ex2BVf93km0RmskCCY11pvv9CnX/RaHZ/LWKzzqv3w24SbSyWpYjmQHOAYB+MTYXtPqm2nHWNyI3uu7iybW8u890YiNA6Xw/VyTN0+sa1L3l/F14MJwrEGJ0FQzZo6lAUBYwjmxoz6Kz5miM3dJjHA9frLP0afmXEGNqH35sSMCR+F320q+N2Vjt/liSgcZoJAimWuDHhThXo+pmbuBeSgUFnJmb6KE8gXBBjaJaui/jPme1Y8A/1OuRa0Ys3r7UvyIa0Htoj+G5VS92IwJV23cUIQ9DFIclWJuFoLdDaIq8VGniN9vkyS8EzjSdf4/Fhmun0MYxGqsiBokjCiKN90iYep4wFND9PnQGnWUepZJelxAxvt6X8XOJRo5bPNvLDcDH+C/c4Q1aSKbdwgCY0s0nOZ04pQNAZLkcvjPa/kAx1dHVTciJT7l9R5yhQTD/McapLzdZm6B78lC0SlFgRT4buQh8JjoGuaLa0kC96XhPE0oSPsdXXB3lWSIKy/UQd9/m+1jWGh3Qvu27ZZAEgRZ4QVEIuSUW6JrJMsuBEr87OseR4weFHHJOiaC3RNmCAcs5AEQXVzlFaDdLAlkkerwMQLlxqentWWgocTXrf4FsP/tkXSEhByugwcLglteYDv4m+E3fIA25x44fVoecgHW2gbbzTMjbY2glJqDI0tQbCVRPbJ4468W7sVZMpdtIQbwO4CUErKIgZ7QD4Jcj3I+2DGf1Zje/QUf3vkdNj++QEZ1/CpgKx7oIM084pIGMGwGcWvyYFpTofZ8TXoYpgEZKD+pGuEv3V8EQSbBeEVkG0g/SCp0kJFku4CeSQga0ocsBGHTClXTEC1CdcuGHXeE+re9TW1j1HqY6UPJEdwWPy/QX4N8p82+Q3I70FeE1bUea7kA9WKScio78fUQ3nkB6r+nkw3vE+NKzOya8F1JqkDCBfLWg2w3btuGfm8YVDlICjzvi0gVBdhtzrOrPMBbs7O7cr8y9L/jhH7KwuPTSujU21WBxfXRdxJOpLd55iKGJcVEwSTHKhzQQrHuZSKXl9TGxFyu67m+2n13hfMcZE1AcZ0x6249AmZ8jqgrl/aPJ7COA7nvjLWMSesVEZTHOdIBVC6WLPcLQl/BcLXpkiflwnCsY6BOBYAqgvMjgj/nNhmchXMjqQb33Vt3nfLCivOAGMJlq80GkvGEhRYEFxiF/C3uA3HNm9ZkW981xLc5+t+/1UnzhB/Lya8f6mXasAPjnJFORuwOl8jzMQbWjsDoFxe0OZrnbZYrJgcSiujLAiozB7whyLvqGv5iBeVuC6h7G+3MiOUAqMKgZ4ZH0FS8l6Qr1ikJGoqRVlnwSQHB4EcfBALN2GQYt3JEdHQssA8hnFEEBSpiv3fqWaJ5tLS1KFKLXcsEmL61R5/W7QdjrUb5Dc2K05pkiCtFjlFzl4MhDqn+EOdSPTGhlhW72IA5dB9rvjcIKazNYre1ROVNIi+bvQjnyhkitd3hdM8XjAD1g9aM5vgW+YMfqTUOPoeBZZNhvUXzdlqqkCxWMt8wXt6DIZJUHD/SbX/Sksv37bKHotwkVJOOeGm0JMORQcP9e7TlKndeqgPdNuIDxVFsoiP/ZpYZE3FcSQeEdqf36vM95VbEDSheRrkDJAzSZK2ZTL+dli/EMa7WsiaFk7F7e5uUO6jxJ9gfZoan65Zoc5Z9/kV3CPaapBThEVdt/jzIJ8XskbCUoEZIsnELbDEgk7fBvmbSRaSmoQWko+4zrRRBIX2+X0a48AaK6OBCcIxhqRiqsAEJ1x6Y4N/3kIRnLEg4T8NZvuLbpFMVc/2164eMRvBRSFVkv2QJ4GbD/aZ9V1x4zu8y1YIkb5T+rmIpVZYyatKBDti2DQIFfed9hmpa00Dy/+tqiLSzHVXY3vsNNpGOCLqWq6kssBmE6Z26uzooWJHsuiQD3sMeGZeIclCB5GG90qLAik8XVtBk4OX4bfnBttjuN06TwuQGUU6NMYNQcDPJbF50R+OTmoORz1wPPWYnukmQBDqMAMh2LHYUz9rvsAKiUiCvCdH/HDcnyNrgorVKFFjQhM2TdSuRxcZVr0UJ7931O+Vqh9IcmZ5Jim3xdfInHesi09LW50AmWXwcYtUlPBbW6bel2H9OPnfTZQnQ5ZSvkbYTftJNwKiYibsMRSO2ak5i8T6CSGlnCsjYwMqOn8Avq+LEiUdpMdlxqoJSfx+oeMFkmvl9jDdU1oxTqbZbCruRnwKZ9VZWWrYRjaqczFogrBLWjW6reJVhaWVqazvBlzfVkCGiq0SziDQy8xj1eTu1jW4vte6pxKFcQMFhMq8rt+WbqU1dcrFVDBGLHy0FskHENUEFrP6s7qvNUkoUO4Oq4W+Ntea45VEgQnCMQHN+G5dK32U+Me9c42YK9qF74blX/KsA8V9e88wKe7eONYzyAfmLcyPVM+ghFIqVT+Btkn1E3rhIt7Wk4H94U3zEoxvrRhcWU9/kMGEh8Y4uNE59kMEKW9Utm3R0wJmOqMMDgy6Bw2a5ECZtQebwteRlSCIPRrCEerK6C9j4m56K8z+4XOMHyCy0BGDMcSEmLUYizHtVCb2YbWv//a3d55KNRBCsbrZb/2Y8Jy8oGib44YgWBaEFxtCMX8jpYrCsbUusaRlsVzOXiTECXguOmVJayx8hCmmQIImYBllSZw+pYhZ1tWio4mDRab+FZtmTZqzCLdz6DdIIWqyIKgHkvng7LY9qPG+xoY+QBq2ktL8sfmQL45f0CZybU14n1LQpR90pJTRz56Qys8+ky4cs2PW7eJnt0iLVgwJS5FVmPK4uduuQPSMWKfmlXIL4L5egX20CF2Ot6/XRnwS/VZ9hUTehWjYLB/xB4RZ8GeZVcypeoLwhEhdDzN87FmguiPqZdJ8XS82Lddlrb8utNuklEsqpYtRxXvVGLE0s3YtLHMeh4sLxUEeqDjSUmFW4lT3Sb/ZPEo1lMJYlrUesxDSQBzJ1uMi6SAJzmtTGI+A7rO+br+NfDBBOOqha733q+YeunRnMv5RgVHOaPrH9MT+uOG7cXmm8ezFOSQGMOvPm0GLFRCDEYgCbUtVYMzCPrK+65YBUejWfxqUn8H4rlBBSPKPjWOmGuSHZk1oJCVkZi08HNAmfjdztq3iH5m9peVgFSrXGadtRuXmm/eBKjswYroikAR/ywJK0cM20cE5NJZbFfl4vjHUOVvGSMTqpnQsKbmtcUMQzM+BIISRINC2Kz4naIFBaQxFvb7ZGF/xETwfzyjSkTVdMQWuhmDIdDO8FGjrnEp9LMYiwHW0H0hUjpiUVL16qC63PZxLKRJtOl5qKujS49WNi/DB/zfbNkrNPv8ipNnYIH90cfCbFSyJZGbreiGe+sfKCTumxW2lIjte0acC7hzm/0LXgIOQDJrHS1UEsVDQ6ikCYzzk93OupMY6tmF4bpxiFhrSqI0g7BapT8D3l5QOFCULA3V1RCLyPuHq23dcWx1D8YDQ2Qyy3kUD/O5XplJ2s+yYx5+Q8Qz98fer56VXni9S/sVj7FWFl1LdiqjC+j04YYz/cwGxcrPKaFKGx3WD7dowQThqYe9WhjdEn7mOxVO+LbRZCYgBMN9/n3Dh0meDrWZPhYxZsCYcywfcU/hGFl0xUK7jgz1j9nCYHfmu76blN+C+hWXiMtTYzpBmsm45dvJ9xUeuDe6Cxlbqq+BVjZhOwSwDa0bqXptAKSedibBNFi2K4TZgtordBjtruiSN2HaZ+jxEvfXHXyMmzVuC66tBWlXMQh22Rp4099qS2zhWCALtDy0HHbS/OlWsapGyHmTd9mtlNei6CBRoWrZDZc0YiwdSqsc+6/oH4er/dRAE/dDuVr9xv3Z9XVLJyP/3LeYMtrCAUNIxG9wtsMmPVK7qOEoGwaG83Zw19lZoRRhcaz/ed4mU/XhdFZFWfL8HBTatgFCtcBAq16qJOquBAjSLAzvHiiDorobSDTJNEjRXZastHdrV8k9Uzli2iy52DZWytJgBhiqANZXQ50g+98sBG131KgVPk69l9bCtZxVpc3dpyGuj75sfi4+nhLjAyxaEoxqaIAyoG6evewYsPyVk3XA1Q4j/CaRLJG72hsSpE/wdsbXwkP9bUKed6ehyMw2tMqIQsPmQC3zs1IzH3xFdMEN8SHhvWi5819+MTHS1Gou+yGkaa198hvxT23yAVaKxLYZBcj7VTrjfpvyLjsemfLQL4qnjz74BtvJBCnDUgYeHgmCIZry0vea3XGcGN1LMAinZ8ts/lggCAu4FqmjZ2BYVje3REwLYHMvFslNwjXSL7ajOZqh6xyNhrB5IOg0xmfg7US43XX6mAsQS60xTtBvQQngbPPi3kuLbpR7U7q4LSzltUQp4v00pFX43b5vx32rOdgsL5pQ8VvXftVwfX6nCihCnYx5c4xWbl6ECfL7kcTmtB6/Ds6LdbA9cNJ4xIAh62xRv0uWH9f/nmOkXK3ltQfgGndMkZm3QmL5mnp/iWgdaUevffkm2WU7IBk7leiYUoi+uXV+amLzDtMi4BpI6XEC4frZJWJkgHIXQ1biQnW4ldons+4+2mTo+DO5THcGE+GxcAEEg/3Bje2QWPHC/EFDpi/AwzlppeSOVHbYpXYsY6NevwuuNE2Z3NuB+Jp8bFb4bl9d5VyxXLg8ay702FmuoMa8Q29bUUc95CgZaXdWpwEC2iUAS6lpiXljfZycALuKYoQbao2djRgJ2eWyUy1G5PH7dWhp98mFKu/ToaP8Rj+cYIwi0X7hG6HZpaKFz8TN1/nNRqnotAAAgAElEQVSu+zUDFZXrZ4QOlTVjzAhCXKch6hoBpdMnLWW5vKwFIdmtGgB1v9U20yv2J+uIeDkLPUf+7+Ipm6J0cTOYs3rZCTG1euRyyI7zuE7NNGl8Z4qUQ5EUKKKEfX8vgCILKhITKTOz1seke1rcKY8LFOfGgh4WY0UQBrpkvIR05eKk5tXSylLtUxKBByUxoN+j5eElG7EoF6eB5+GtwowDqCHzSxejSpqxD1+0yJuLdcdu+UjF1ytr1QQmCEcjrNaxuP6wjR2ifF+QadGMrK4Td/aIwAnkE65rJHM6znKj58KD+3GbLzgjH9rS7VBonrdFn8uCQbK6oLYa7IBZM5nRJ7bSfnyNcxYJ77XLZIQ3BtD0my6Qc9QY7Q+pb4n/2CFE103uNcHLAI7BqwpCnWEG1pUgOuoYMuoYvhSUytIbaMHZ7egX5QnMA8UIM2d/RzW++2ORIESF98SLxexz+nB9qByJU9dN10NYf9QQBIr6xr4GiQlq9nabGDkGQUe7XyVKxSAMmP5gXG4p2GYp98K/i7XLtHn4bNvEofA3hVH3F5UcRykgGdq2QgXO0XNpp22MxZHzTqvFEupDgSmEWjGa1hX7eaLmSLiOGQ4nCx3gWDSWsXIxqOeofKZeKMr1R7AHKSbjvXLSQ7+/SIxU2Mq0HthST/H8VBo46j52bdE633Q1uVq0bC4cjFsYjNsKJzFBOLqAF23LKiHmX4TrP1IX7r9AOk2XA6YU4p8IXsNMXvg/CIrnlGtwluwBgkDFhCaHOtH8u8CWq67rAOS18gjoEsJSqWLqW0ZZDPD1E/D78yZ1LCSzOqYE+tsisP0FsK4i9AdMMuMxb7hBeq8T5Lfm2PtWTyTrQaWNYxQCMgURl8vs7gUXhZe3V0z0t8feN2b+7UPAsUgQ0MUiZlwuxxCKPlmeINA1SstUx9g6Rf6OHEFwzup0UZ56eS9TXIAzkpxSHbtnFcwWCxWU1Z2PlEJ8nihVzRC3h50U165GhW+lx7m6F0zz9GaaRAyu8altOLsiOmf1doX9j3LG21P9rNVZ6ChtnjuHsi+q4jcEz6lLnYqzyOxuV5xbTeWzzcXSWA1BsMjUEyJ5IypiW+ZCwpbNQOv1ZFnpp2DFfzYJUFEgZRHhukQqZyIWa0VRSeWi+0wXz7IsSrdVZ1Etgo5TG4w3CCzqpe9J9w6c2rrzW3geN4ibLtTPbiYIRxW0P0z2Pf83+adLfJxO1kBCRp/av6sQ7IiIiXM7hTjuWrQgeKd0LPDIfP8FWFioN6j8w0GrGqAtziCmqgwSMUBCEWs6VaYFAkGgugBNc0qkBCKDXg9M+N7l8kGC5WXJmpC4Xd10+0XvqgmUV15F2mNDWyftmwhKKPpZNdZ0idK/+YBVbvmFie2xibIGQW1Kb6xwLBIE7KnQ0Ar3XkvnBDj3v67CxbBsXFgQrH4Dc9V9K5xLJZIMzwPZY6VGuj1U4/agsH1iPYxls0s2T68j6PE9ZWagdvM0PuTPUL9RJuLEZlHSmhG3K4Y/wH+1ueQMvRTQJXHHZrul43MOt0Bx2qU+p9jg6A9OImUqAP09XRHwTyDHi3L1Gqq1IMgx7FJWDBWMaFua1xatJPT6NqGzQopm4nEdQ6CP43+ooFXvMn1ffN4aT9xtPPaKne8aNcUnsx48cuKY+LJwlrAuvA/0PXQAZLZ5XzNBOLrgTXWLE2/HsqgGnhyd63qnMHOZ15ZVtOgPntiKfuGF5A6Y0LqAHv6B9kgbuQsst0PWijOgB/brICn4fgDN81NOv57SAsXJV4qG0PyRfez0p1tjC37BnvR00z0ntgBB6F1dlYuBYgamfkjMOfMmVCK79MzUtRGTLJik3QsPBMMU3EiVEscTjjWCMKntWgpSlDUqYnMkgas4SPGqIx6kaFe8WC8glcAOiFfCby6H+/dyuURrWAIDcb8EclA9KFVQYME2rSp8aaUQUmZEfqHvXz7UVepy/NO2mWvhNu0z4p+KR+4RonupnVy8zSIBbrnwttLLqXjUNUOgEph9IhIdAgswWZH+BWTGphDNxkPmWAqsDWb63RahgyhTPSX2X5MF4RlBGRwJzOI4R63LZQoUdTLxQZC4QCuM09JhFJ1H00JA271DulywTgNdx28JnVrqbuLX99mrQCxmCO1iOFTIKpV16prayjuXCpw1j+VdFmFignBUIDfUTEsPEATjJ3VeA/gBXMTH1Am1EYQSf6AC+Ds6hT/cSY2UAlgcqD2CM3J8oJ+HpmCb2wHlYX+oM4yKdULbAsocwP4BjbOBXLRVkRYoH3YqZcuFIFRhQZBlkCMi2B6ZCOu/1umWhYWRTEVoEYS4UpSjPzM9RBxLBIGKQiEJDcXqVdtt1VkU3VhuJM4RRJqF+/B0IhbtRzDN0VIKel0t44Z62BqOz+QDNutQJqVnmRiR36Zmqh6xeb1zjP0JWW+gF4P5Er+zzbTdzMN6tr7JVKT4X1r7MZj90oTBKtxUbBq3z/a/KaPnezw1+b7JikAm9buFPRahsF2zlXqZs627Ww9wNp6swLJRFUGwZZjIOhG5oqXVOVH/zurF4CAHZnCotsT8Fc6BjJXoh/O49Tq8z35oWaJcCYL+7f+FSVKDWaxoNGBlI6wUJS1J5nXJq3N+sc06xgRhvMN4slnkdoMMTfX84jvtvtd3TRf/57uton6g6wm88byp+F1i7QCSB5/o21D19ifPXUT+eDTZYwT+1DlLMevhRnjIfwse3P+ARYj8FGeAhYCQUGBp4coVxs59GVqe9Y8PivN3frleLHmX8A703HkoBEE3aGoMRSfBeF62K7YRZqZXjNnM9BBxLBEEWVkxWo9KvrEteiKs/8lyL7gXSrK5gX7X0LKgEXtr+Meiq2Pl3RzzNgWnFEdCiVImKdVhL6kjxN0K6ZjkQM0ySaFsNWfrd19fPEarwuDlwsyIcGu+43AvvE2Y9QxWqRk3zQQ32MzLxeWZrZiI16jSYTUdHp1jlgWdkl1oon7FHFepiP9SytsZ6LjGnPxsLpOCWZ2LwbApQ+s9+9KyEpTo5mhTqI6slO6bhU5bTWLfCgoYfdoiaK4WDSubZEvXBLO3xGjAcv1cLxzZIq5WDB0/8VHBLobxjwwQg+wTU4EcTEGC4MsNTQGyALJ7yhm53VO/e96nYmnRt9YAuW3p5z8sNm5//4Tff/9ED30Pflcp0D2AbgIx8wpK+6tr/TBFn0+SvQ2wMqAXCIN3Sg3d9XbuPSB27B1G8Xzu6Vd9BzOGWPjNISG2LN8GJAEv/HNi84oJZjvUCqFN16B8jocxvlaB6VqXVX7/eAxQRIwbgkAZIbR8sTEU8zfIYEGP2ocUPIfhmEnUgrqhlSyzjH0xqPz1hJZIAH77A6s/hVXR0nF9nDU1tlMDqA65jVFH9b0YrC6ClkLNmwo66SASbm4FZYVIDCuF8jTc83WiH+/57mJFTHVBdE2F+CM2ZVfOvfATcf9WIVZdZ/2PLDdDQYqkawVGrZBXmQq5v8pgxVUb7G6R26xATD1rH5EgaIKliwX9VvT2NJElZaReEVURBJtiTxZcUytl1PaZPk+JvCi+pjnbufs8dbzsWyctMJthTBswTbVMoKiTIPxK9HdPVEXkqjv3pc+LJgg3VEEQdB8JJgjjEbldU4XxvaAwvtsoskPNvgNPhJQFYUozvP4UrOdAjPfcHc2KzZuMyz9z1T7jOXG68bQAYtAkyQQQiSwQi+wTUyrerz+8AGbk84XspBf1AkHAh73Xj0FmJ3dSwFml2LE3LXbsS4vtezNIDuqQJOwEue8//nbeo78xEnPu/fTXxeZlBjyEfv6+Bx9pFDd+QIhNN4sHgVBUAizBS0WJ2iInY3xEeYJgti82/KHY38mKh7Fxd2ONG4IQjqlmTUAQwrHGBtj2Cdi5EpamhNRruCfqWq4WwbYIlb1WhaHwOLS76mdBW/VKNxdQ0CrUpQhE9FLllvBNCi8a/RNduQWhdnEoEVrX5OC/QE422+v2u5jyqbsijQ/rh/zFIill3AupxCbz4ayboaGb4sE1QtxOROMHppJyFk3SsQCaQDwpblsnxCc3VJ12rPapawacIKhpkFaAlZzfeKH1YIUkG0A6tm4qv9/qCEItYiOJpqsobXMzfU5swqDA1dKSguega7kQX9uGr5+wEQQ3/78OxvwDfMdvKufRgOViiIvKXQwXsothnCLz/Zki89h0JAae7O5pPliKA4/OxtfXg/xPdmiageQAJHP+3RFDbOzNJR68yDCeCmbf2DX9jgyQCCQTB785B34z1WcMA2l4CsnFtIrHIGvpY4xC9bO3Hc8CKXg2D6Qgi4TA94W9ebIgbN9zcCYs7wHJP7QvbXz+mdeMy7/yHaNx28ZfGBhQseoqkXziv3xf/HlOfGHvG0AsDpbdD1YrRPNzY3snWxBG3YJgmvpfnBCK+adgMGco5hHoZtCC72HmyolXCXH8hzxNrZ11DS3RAFyTt8DvloJ8y4xjMclBcY0KVZ/CXuHyaXHc24SYfQmQ1drKXo+IsSIIDiuDXYkktBL5Mbx/kjVDj4sigvDxRLlZX+nshSR2N1SkQ4OUFVbjo22uEY5WyoVxAXZrSfcZ5rb6K4tpMrFljbIikHuk37bPEgrGce7Uw59ev0CttPsrDF6uLkixwDJki4EoOUbzc8O8DvKavgxyE51jWRTOYyr4FIxHBmZ/3RxP+SDFN4SVQXDoQYr93XY3053qXk8XEURJUnSQIt5rZ7IFYZwh9+RUKTDjByJQh8QAyACuvyc31PwDSQymGbBMAwHII0kAgpAXm7YYK79wcdZ4qskYHppuSBLRfP3Bb7YiQRDZXdN92d3Nnszj00XmezPHbPw79so4gy/98CW0Hnh37jvoQWLw+b1G3Y596Tis/xnE2AnkAJbDX9yfyX/1ecO4+6d/Pnj/06/csO7xn4mH9meASAx78fcPPVueIAR0xcJQ5yRQKn+xK7YRYhCu5BiEEV0MOnNlGORH8L2nYPkD2L4l+jUu4TvBUHQvLP+AmQryPDtSZkuQg1je9j59DwjG5f6xvj61uhhME7RNTDdDXAW5USpbWj40TSWCD+WtYuOqOmU5kLN8N8WH790KymErfU83XMoUPdQLiyOtXIjK0dmJUEqd6jxZvhKjo48AVmBUD/pamqlRd0vduyBhT2UsdsEUEx5tPbjRjNHYsK6CfVbpYnC6hHSwYnmS4Axa/X8CsxVSXSfJcfZ4hBmDkdDpjZIopRKfEslyytlhbaq+YFW5c7J1nSrkFX9UlLJiONNPX4XvzGALwjhBdjco8SeCIrdrErkG8k82EDHI7G4+CYjBA6DsjSwQA1jPwHpOWRCQIOSJIGzsza964GIDCEIeCEIaP89KC8NTQBDeDQRB7mOo2YfkI7d7KrkrRhMP7c+KHfsy6FLw7Nx70IfuhZ37DqAF4TJY3w/vEzEASaMFQZGE/IN7D+Yf3p/VpOEH8L337tiTFsod4duxb9gD3xEP7it2O1AWQ/sCkPmYX/+CJggl0hxtWQyRHjOL4fgLR/U8HCrGC0GwkwR6HXL/TtDWlTHg/CwrsxUctTSc+zILV8m22Iq8fQldE5M6Fnka28fIeoCoxoLgzEQoFteWy6YCxx4knwF5i5A9U9SsXCkRN1jK9RQZs2BTIMVKTivALtuMr1jkTBLXv2cqieKeB3Zf+HNiYDkQi5W1VfLrW2vFIiTj64XDbeBKEHSQpCYwPxO9q+pVjEZl+6zOgmBX9Pp1AXEovB9smRXJ+DbRt6rROseYptplnW/rPtM1X5bZxuNuQUia7op+YXaBPIRCSdRBEq0ZVAZ7Omz7z4oAlMqE0dd+n+hb7VOkggnCkcbwruNAgTd7c09M92Iqo/HkxDpQ4t3w3ss5aTXIEznAJSh+IAB5mwUBXQwGEIS8Igj4eQ5+lyGiMERE4XOZ3VNPQItE/qkGTJf0ocsh/xMMgKzc7eCGnfuRCEgBIoCWAlg/iOtngXxHWgzIapCB9ZyyIOQVScAlEQWQLJGEffg6/fDOvel2+J3YjoJEAeMZ9uO6RRRk8No0MfPM63G2+bhSRNkSaY6GPQAOltTBMVCDC2UsMV4IgtUWm2IDqLS2udSiSm4rC0E2KJc5SQZkxUpH/47SLh9dG+GX/vbOyY1kFYp6GkJjkL2gUX0dhLw0/yZeK5JUHJbxv6kZ5fMg/0ozS4wET8Wn2WZisropzeZLKD1ZtEeb5zeY5nm3rpDOsaErAnP5/x7kPBd5r5AuiM+KUn5oZyAmdoK9QBS6LKoBKSdq5TxJYPqeaUVwnUHr41EtsLsXmues0iZu1REESxkm4x+EfaAS3FGeyNjGl4p/Q1ll6khBISHqc7FypKgiIy7faZKQQuuNNSZNjvaI9cu9GI8lyV0NFhwEkTQVf5CKLxJlAxRt5yoZ3y5bXCe4WdORBihrT2b3NB/O6LO7Z+DrD4HspxgDaSlAq0FeWRDySA5sMQh2gqAtCHlFDJBAZCS5IIvCX5B0GD/0EQmB73jhc28WyEnmsROqHvfOvRkQQ2wny8Gwb+f+nA5KnAmvPw3reSQG8DpLol0L+9L5nZY1IW+3JkiSgCSCXr8GyySQgiAQBPHFnx/Abft2Pm+Iz8J+HwTigAWfmjpiviYZUX+/UjLpgNtsN2SvpBj7z7rZkcb6lqhoaGOCUMqCMEaSd1gVwjHdnvu/A+3RUEAGOPqk+2gMr01tpZY/IPp6JsMD+0SQmaak4seDTBG93QGxpateKihdja9bPsBQyWJ2wcjjwuweIWBYwp4aV9osrRW7jj4fSVzS9RyKQpn4af1+FWzoo6JN1aIXezR067oIq8oqKKeC/KnYvNAj+m4SVZV8rq2S4uOq0yLua7pAi4+9WqJ7RooiMfGYeX56S4yTejGgZaELSx3/p0lOCsmHRRpyioCoLALVx6baYNFBVcFxE/xu3Tocx4/N8+9aRTGhjovGslTdv9ys6UgjhzECQ9PR5N8BSv2rNOOXVoNMFjMVpHLPS4VvxiCUIggqBoFIAZEKSS6AKKjfwOtngSB8AK0JuScwcHGGJ7vr+KrGvOPZYSHdAGnvQ3uGPUAIxEPPG3Xwuhvkz9JiQOQgIwnAsCIGw3ZyYAp+pomDIhYZ+RlZE34Lsujhn6E1Afa556AXlh60LAwdMOy9GG4KjNiLwYpD8LdHL8QMCJBxFYdwrBIEm8VASyZoxYTsDYairTprQZKEMbQeIGortXy6OaNLKum3lVtG9wHmrw+aQXq4D48seLRq5DFt6bKnJZ4rSvcoKCYJ1Uq5QDyrkNOLMPbJ5rHWAu0uSQKRSiZeF6XaX8sHv/LPx3uE7kWweWUV+6rKgmDrxXAzjlErw4TTiuBwL2mXhP7tf4q+1QEiAP0uqao0pm55L5DLALvZmmMqtiI4XSz7RXJZnaoNI++JSkkaBqbKTIp6RVBvdJAz90wYfZ+/Ar+ZrRpTcbOmIw1Q5kFQ1klQ2q9nJQHIgULPUtyBdi/stshBhQRBfZcsD+ieMIhs7JZuhxyRkOYv53ZP7cg9fpzIPQ4k4SeVX0/MUgDxoMXgoT0H0YJwGSj0/TjzV0o9Q4p+r7IY7HUnBkVEQZKDvLIg5OD36Z1yHeVJ2NZ7gCCI7bBfJAk79mdEEN0EMvf+NFsUfMlujhhNrxpNfW1SByrjqLcOLQlj4O+e3LFINKi0v0pz+Y8lgmC3FKgaB7hPIgbqfZT7G2Z3NhIpaMdqnnAMbYehP0ZtFoS3KzLgU4pPikxJ9JjV78hysFoGh1UDeqj3+GQlw/idDveCu6IvCKCsWAxXBaUtCM5Z8jXiUALmdNBef/w4UbZNsiNAMq6uTXWVTqu1IMil7ObYtwlm2/C7TWtwpv9Li0TYMhYsZWonECnz/LjVLpBl7zXp+3sH6XOzTji3fZ8kFhuVq2LNyOcAM0hk59x6tU8kta/ZrCIFx2MSA92i+qtEaPsTXtu4mSAcKYCi/lXWVPzSnaCtBjmKNbCIQfUEQQczTsvb4hGyWSQhchsv5Ycmz8SiSlihsdIx79gz7Nn+LMUGnAbk4NsybkDHGaRziiSUtBhUIEgu8ip+AbaXVvEJJA/Btk/WAZFi8gfFxPACIeZejtUdn1WKx7VToM28rX3f56qcfR+mSwZGyaStLBNYn4EK/cC4PJPmLRZNc0fO5x9HBCGvgg7zUqJ5a90SF8tAXltrVDwCXot0ASlA2QWk4PymOTHR2ELnntp2Bw9X86zx+EDSWQ3JeKPDHF2LheBQxNnh8Z+UBcBb1CuiomNyEITXRlAyupth3LQgVLev2glC//XKX08z/Zi6J7JmdL+TMNoD+t6AY5tj1rRwK3NPx4KN9WhcQ2WKR+lt2wnaNtlFUvdUwGZ3ccuFZZLShDrX2PuhR9bQ6KfA2BfVfqzy30UE2ObaSMbfbxIeJghHHvbshJyKM5BWg2JiUBtBsBOF5ryyIOSQJMAynUcrwhBmNVRGEEBhk0th5/7h4zBtcae0GmQccQZ707USA0s0wdhri09QQY6w/Rd27M1OwrTKe5/8i0f6rEnRb7G7GZQCdZvRakvDT9/+vn7hm/VRqqmgtnFI15PqR6D/HLYnpl2FBIFeB4AoTAKC0Hz6DSP8fnwQBH3ubOfRXJYiCcFwcTCigxSEo38MYDOw9ugFU2QHTtGEFTrboh60HATbD2NnzfH4QLJMuh8WSduYRruA08hir4nwNzjek8Whll6ulCCkbAThcFoQUouwsZFHrLhNiHV9zt4JRY2ZCmbdycRXpCm/2yv617oHoParmhfJ7otFYV2LZBEB0cucIhNfhW2faMW1YCffFRhECMcKxA0JQZ+tE+UAWS2i6toZwure6EZ27MGJ3xO6W6bMeKmOINhjJ/D/NQjXoZzgdRpMyGVtFr2z1b68I+8rIZejVXzqcCFnpi3SLL8sMTg0gmCKRRR2Nx/ID00NEUGo0IIAM3evnL1nzlZxBVlbQOKhWA3c3Q4yNiFvs0pkFIE4byelUqa9VsGkSBiUzhtl3QwqrS5gtRS+C8tMTzoFtxH1UNngGjMbmjqiIhim2gzeia0LRMe5t2Cg3SeAIJwRoO6Rsbopb11SdhvjhSDYSYJaL+VGcJIASQSwDsKrAWygFYphsaStIJc2tkWmBhUJa55L8QZe3/T5ovEktLgc5rbb440g9FNbXjU7jO+0PdjdZnxWSuKhic1F4dKbwTJ132LWI0hWEROAOFoIQnKxihcwSdr7y5M08z0987ZqF7ilhWKwJdZJkIr3GyrFVPXkcA2E1NdBj/MvsH67QDfXYNdEEJm2OqAU7DrKfsFg2QgsdwkzY0IFJbp28SzIWklipoUKqt3WVR1BsNI/L1duuAmKFFUmFMxKv6smJugcta/6yvcDx4T1RQaPEqJQCSEYZYKgYxMkQdgNBGF35RYEG0E4E4MQd+4dtinx0SMGxfEJwxTLQPUU5Pp5WLZ5555hL2YzUOtmymaIbVcllXVKo0vufUHhpPboelScnpZrZHGeyZdVdQ2b2haJxtmLREMrKb86zN+fNncxrn9BpVf+HsjHWVS3gTpIXi78s90V4nghCKYFIRx7CeQjQaw+GY5dBO99wC5wbOYSyNA/wPLdQJBOBTIwY2JL54TJc/GcyL4NfnWdkBiMSX+FajDeCIJZYCeOrX5fUg9jt2h3o/SDugYxt1M2YG6X2BaX5ZqrTbk7agjCEhlsKitP6h4Y33DMwF3bUdvaRq9e6hEbl0mi0VdAEpIq2FBaEVpts3ulwF2IoG6Bbc3wtfwXvP8oLP+XkKmZ/ySwD0cKu0ia48uKsi2+9fbjusrn7SKlOu3evUK5NGqyIFwoHK6PCiXV463o/+i0IMytaV+DKuDzaLAmHOUEIWsjCGNGDuxuB4x3ILeGtiDsTdPDWvqwUQnF5sFyWFUBlIV4Srsa6DNV+//OWacsodS6pjkLfbS91hi1wy4Hv9l7IOab1IF9K2JiYlvnFPj9t6jIUCh2UO3rNVCc58sS1rE6bJWt+l04tjduCAI1ayJLy3/PCkslHwwXS4BIjyIAyjpAVpi2KAVoTn0L/bZOxnmghSYmms5aUMmtNrYYTwThrmXWzDUVXyKsdLRik7D9YZ+kNsi/EFiSGJv8VC4vqN+94lBG7jNk+TCWVRil0qgGRxVBAKW4bTkqcK8qLvQ2Ya88WTzuwqDClTLAD8ZNhalsJKG/WysyVV473iksC0XOea+5XgPZEMr6rATpI8VZmMpaGJSoZ+FpRUJ+Iras95Kbot/WEKs6gqDORfzbsP5JkM+A3FOB4PfugHM9Se1rfnmC4GjT/RV47y6QeyvYz6dBsAZIr9i00ie2rCpdi2Q8gQlCtQQhXUAQhumB1fG+66gmQpB8/tFtSumnbZ0DCxRhVBMDaUmQhOJHoMTOwcA5UnSzUAku9AZlKiV1s/RLIkICyr8OfeiNbVKBUrxBe+wy+Ox3tlgIe4EmLCR0mZxRx3xYJpriE2wkYdwQBGezpqAI0bapQ6Nd6DyopT43WORId9qkY8Vql+HFh/xfGVWMJ4KAD6rBtR6ZHkkPWKXYipSAXWG8DkpmLv2+d3UDtUuvVPq6/EqJrrUpuMKshryptKXy2yK0Cb2amghHFUGIW0rd6l9xny2bpDjtUS51rADWUDhelIrX6IP3e9dZxZOSiaQiZhlRUqE7Zs22kt5kIcjYJOsgFK5dRROWIrcsB7+HazPLJH/2SpAVE4SEtmxpq0QVor/fdbza14IR/o8WSUhVsx/T8vZH0btqokofrer2OiJggjA6BAHRCEppwuyIqG9ZMBEU1XNKKbu6GuykQcYrmC4JlEdA3tt44sIJQVDU2m+ui/foYEaMuEcy0dAaa4T3PwzvPWorSWw1JyJLghkYacB3l9DvOxaCEu0U9pLC44cg6M9jLzaEY/5G1eL5mMF4Igi6umKyOwzrB8ooCpu5O/4dUlvP1GAAABQ4SURBVNRrVwh62FUjKxfp2Szu76ClfIoUit2EvldsXgazzBWi4tLH5rEdRQSh6JqQ8vyrsGbxbjNywxx7MvEZk0jRdgpcMn2qiNbW1bp+xt1CpyCa57pECmrtosZsKkpV0jmBcQ2nq7oeqkV3wn4OarEgZOX2Kxb83ctAEI6rwYKQqXg/ybguWf5zIsn4P2ALwpuMIFAL56jPL83cbw9YHQl12qN7J8GwWYo5a1un0r8gnwVZCQr+Epjxn4exBLDtd8F7lwAZWEFxBqHob6zqjZTalwvYmxOFJEmwZU+grApQuWfZc8AfloWBmCAcJowXgtDbYw+M63HO6F07N+oZ/U1CpwImu6vzwaLyG0h4VFT3Yw5feOHM1RnE9h5zptlbYYfHo5EgIHkaTFj3CJql7a4E+3WxZuVagaKcY56nwpgNe0oiBhpS58v4oDXDJeVd2ppQrTivn+wsKonfb0Wq+1RVSEmmdyZ7CsdauQWh9rHh8hUbQRjBglDzvnRa6q9MgsAWhDcXQfCjwp2zGH3iPukXjyyyKWptMqeiPYXWhICjqA9ZE6zvhMgCoBV7VmVIFDQwIlKQMbsgytiGvKmEQ6ZLAxVvVq3HgzL338sE4TBjvBAEnLF9drMQGzBqPPETZ2pdwSzQmj29CjLbTEmrFgMr7aRkZRlSomdsuojOp81shkrdDEcjQdDA6ogYbNjf1QTb+Z2paApJgjatW+fpMUUE5LEPFJCE/oRF1NZs1U20YoIKSZkpkCqOIO4kIBUpQ0cQotVyXI4NP/8OXI8Zahyqq6hL8CkThCMPJgijRxBMnHi1mDxnobeJguuiCZXWiLP4bNBad02BVLN9e6GfdEAq4cLv4/cykhTIDpIWGXENitTFmbQr488g71DxCB4mCIcZ44EgyMI5+iF8jjmDL44H0DNT7Qf/VxrHQNxTZMKu/Pg9anbcDss3bA9st0A8lcKW+J3oSwRVMFuFx3gUE4QtqkyyvD432khAibRHUszaJRMRuiOj2zWiLIFuWdNgQEXwJ+MhkH+xkcOckG2+bamWLvUMTFKgSaRZOjkrdGCjvH/+QoQQO0TKaok6YLLU+WSCcKQxKgRhU6+x8gtOglCeJBzbBGFiW6doBAl2xChqPhCKdNny9VVsgM0F4KIgdRdCFT+gSwU7JGh+7l4kyG6tUPvRXQtf8bdHNDnwTppjBfAxQThMsAjC1eqBdBCWw6LIf0nvoeI6AHLW6BKEtXIc8sE4oGamb4gkRZe7+VGVIk/cIHRK2oYaH3KooLD7YD8V1XlUKb8DQgav2Y8fxwLnIH5QKpnEpUL72LdW4MN1EoSX1YPf7Tyn6dglQegSh15q+UtKIRwo3hft74BS7I+VJAi9ZotsbQ14puQ26bzhuTJjOn4hUqsnKPePxzVug84LEIRNKxSRUCl48hw/Je8H0+2j3EsJHZCYFfaaFpLAZtQYNPlRMQeY/hi/C8Ygiy1t7LHcH31lXEXOviB2X341MQYjxQXkJHExCcI15f+PNe9LX5fn33wEYWOvEX/wIiIIb+yaYX5emiQc2wRB9j6ISKEIe8oUmA9yQCnAtHQ5aFfA6PcjCJiWCNOtoDMafg3jOzWARZU6YnVNc2MiOGehOXYmCIcJFkFYaD2E3VLH7J/F3zm6BAH7N1Dr58nCCoQrNQOyIr5T8RNFrZUNNbbq+AVaLjP3W27/cvlvshUwFv2piiDMLL8Px3neJHR8RTVwEoTvlT0ea397SxIExGDcHovw4SrOE4rqpZDwllVGWxMy5kGWUZbna3A9vn4fyOcFtspOmspeWwwK9msTuf9hWP+RwOZTqa6TZH8GVQjKbD8+ghXIIgjvHfG4a5vV285V10y1r8Xl/4+HvK+XgCC8SbIYhpqN9yFB2LzZiH32o0AQgobx5GSyImRsJKGYKBzbBAERDKl+CCBN4agvSIGLkVNBQf/EtCYooqCrK2r3Qs2kIGxzJYSViyIcJauBimH458b2zuk4rmA44kNy0Hz6Qse4mSAcJmgTeyp+KkgKHh6YxtcLywKh9/pguQXkhENWzHZYxZFgZhfvM/fpNg5MM0wl0MpwrRjYKMSd90jz9Gjsvz+OKWab6Thd903nYQul5aXi3WLbinoxuEqIgQr2rwMj++MBWG6A7fWXOc8whvitIOeKZA1ETBIEoQgCzEQTW9Vxue0Pz+egwLoT5QgCxg9gHMLNMMu/oFOSqVQipa6Hy3bNa5UU1HRqVT0VSRqJTKVs3UFRiW/bJNQ5gPdWBZSSxiDWL0iSBsQmGf+NoKJJ2Fwq/lOQb8L6HSBLqD/EXUoJmsSg2yN64fxs2lDp+dT35yzzmrleuxpFbgvvh/VAEAJqX28t/3+seV9b1HVbAQTB9yYgCNOMPBCAsz65xBBbNhr1A13GxffMN575VpgsCcYTU42DQ9Md1oSCLo/HNEFAYIfAidg2+PjLMBCQshvgX44ZDmtAWb9sKsQQdXjMBixXgmswo6uYxZakK0K5H7K4TeV+QGKAPQiWBjoWwZg6qcV0U0dETJ5XXE2QCcJhglb0ejaVUm2bU4kCsX9mk9GAo5JcuTEkrDHS99eB4uoX1DFytPZv377b/lNqxolL7ANQPUEYYR/2z2zXphr0OwjCyMdjfl6GIOjt9oLcuq6C7RZcqxQW5KmAIBSdN1XJEElS/2rnfbINaymswmJME0VfV4PoWzVBDKzQbbUV0YDvLd1kEYNtNcSqVHV/1CCOe7rLTkjK/xcOdV9YJOlYJwhoIUAS8LWvnWHMvv0mQ/RuIEGisOILFxt/+P6JhvGDIJGD4QKigA2h3gwEQWPqnMUCFS4W8hEzP0p1//1tkZNAad9BwYIy60ArXcxEyFC2gsxMKIg9iBXGIuTUdzMB2cpYK1hNDPphX9Ox30PT3EUeIAeeIFoQQhHXsRJBCJkE4WEVs/CGil9wCIwFl28ogtBVBUE4J0DVJmEbYbks2nY4dlBlffwWCELjMUoQtCKqg4dHnbW0i/2zMSQISbWfpNsYbO/jA7/vJpjVrhRV1SMot/9+ejCX379MhZPL25aBIl5ZC0Eosw/zPNcLXUiolvNsEQRQjIn6sscjlz6R/IT8ban96fGPeAxF16pOZoysqp4g0HjWKYVvlj2uo3PzyGclOexXJZ2JgKyWVRBlPQMfKVsKRKygRXQp2NNiKznuasW+TUkQ5L7K/h9HYV+aIByrdRB0/AGRhKeajL89dryxacf7jaatKxVRWG/MvPUW467/dZ75nTQs01bsgtWs6U1AEBBY7bCxLSIa2jplFUMy80dxNj8TlOVqkB9ixkLQCmAslJwUmlkXz7pDphshrba1Ct47Dj6jcszwOx+WVw6CNLW7kwMEFlAiC0KYCMK3NdkoYUEwlyCbqiAIf2e5WUbc9sFj0oLAYBxt2DbgtCSYCrx79K1bjPGBrNXauaJOjtqCoC0CaB0wdk8la8EL320xOu+/XAaqIFHoW2eceecS41+/frphPDnJHp+QVzEMh9LN8QgQhOGSvRgqxdTQDWJy+2JBM3lQ2hgPgEozePpijFHAPg43gzwI8gy6IZTCt3UrdHQuxM/+AvK0+s3N/vbovMnvXCK3KfsXwD6inknhiJjcMbKCVS4GoSwIV8Hvt8JyMyx7CyUgl5theSvIuYoglHa5hKMeRRBOAtkitxEt2q56Hz9Pwva6gSDUM0FgMBiMwwxQ1NnsUHMuR0q/OY/m/2pJAloJiCg8MYWIwPe++VbjnXctAoKwVhKF/h7jI5+52tj77RAGMuaNJ6bmldvhdbQg5HfXTBBs3RxHt82zm/XAtZtjhRYEN0ycvRBTIFFpUllUvyqnjD0Vmlov9za2R6YAaXgLvH8+KP6PAAG4CggCSPTD8N578bPG9s4pTbPme2nGrzoWCnEmKmEfEATPhBMur2pMysUgCYIq50xkw61RktkwSfaOgNeeckpckQMpuslSqW1TASfapgCCIBrDUSpExWAwGIzDBB04mN3dnJHBg83KmlA9UZBuBCAKT02iAMb7HjnXOPk2jE9Yn0ei0DCwOt/9wEX5P/3bCXnMeMDf/PH7J8w1npgsjN1TKkpbshGEs1BZ79g7nKNWzHI9DzKqxIDIhyIGtK99w1llQXh3LRYENwTaFlBAIzYZAoJQBwTBG2y7Bi0Kwq+7FLbrHgxW50L6HF0VLZ1YMhkbFdVhk6IANm8KLxx5xyVgsyBgRch6WNbBskgC1rIeLQeBEWb5NoLg0dscedvROkkQYkwQGAwG43AClPTy7FDzH3NK0Wd3T8tkkRzI9YqIgp0kZJU1Ad9HEvASkIHuBy/KIzkQWzbmQNIzb7sli+Qht3vq3WLRN4R4x8uet39ysVdsWznieLfvTXt2AkHYuS87Zfveg79VhCAH65oc0FKThtqFfi+Jxz6yGGQkCSFy8OOHnstO3LkfxrE/PerXBFsVByU58CjxAkHAFtA+jF+QS+xaGPGgyBTK8m2hGQwGg8GoCqDIMUBwRm6o+W4gBuRqAEG3AwpZE7I1uB1giW4EdCcgUcjt+XYoc+V9VxrBrasM0b9GuR/W7RK9ay8QveuFVzbt8FFEM1bXciulCu+d+bkHxZVffdRrGIYAmfzIc/l7kBB89Xkj99C+dBpn+UrJmwq+NqsBEQNDxjmkc8qCcBCIwjYgBQH4HpAUICtAEhgMBoPBOOYAir2OsgiGpiNROANIwneVmwElQ/EJFFA4raL4BCQGSihbITM0LUPxCU9OxviE5zrvvywu+nv+3ZfqNjxWT+2viGRirizKQfnOPoqMpdQeVbyjX0fLJnyNWzcKsf4GIeLRFrHxph2hez6VX/vYz40H9hwwlKshI10P0hJQqTVhh3Ql5CmuAUgBEAMZ40BxDsNf27F/+BR0K8BSkgNYf2gfEwQGg8FgHIPI7UZi0OzJDk33ZYEo5B+fIWB5FZCBXyoLApIDcjtopZ8dcs14MAmEtDigBWJaLiuzFV49sGv6xqf+pcP/4XuvEpfcfQ3mg64G+aOwana/BsRgGxCBybJf+aDMJcZc54EuVXt9UObl9uF34ts8qcQbnlSPIXpXGqJv9e+Xf+fp2x/5Wf4X2804BCQKaTM+YefekhaFvPU9WqZ3SusBEoM98NuLQcT2fcMCPvfBZx4VoHikLx+DwWAwGGMDUOS0/Ov3QkgMvPnHjgOy0AzrkxtguRGVu1Ty03Iq40GSA7k017OSIBjS4oCWBwp8RELxELzfmhmaJoynGsVV911Rf9bHF+uqUlhi9R5hdYmTfcKT8aViYIOu1+2VAuvyvaXyO2aN64xvYM09EwbXzdw89Gtxz7MvNwERSIFCf0NZENCSkFXrztgEWddAuhMowDGdUd9BovBnIAerv/hLw7uDiMEwLr0PPnPgCF8xBoPBYDAOIzJAFIafnCwyT00WoOR9uaHJWCNBoHJHJZ+1mi9JtwOSAUkQ8mRpkCQhowgDkoMfg5yfQdfF0FTMlvANDzV7bn3oPaIOa7hTVSl0GVDVsbMFdXRzNBr5AcgFQtcIx3X5nv07j9JvcRubbxFrHnu+/rPPvipQoW/fmw6Dkv+KDFwki0IGyEBOEgAkBsN56X5IyzgDEvoMCcK9O/akZ6IL4YHns7g9H2ZOPPjsQbF9DxMEBoPBYLwJkdsFpGBXM1U2RKWOyh2VPCp7VPo55XYgMoCkQBGDrCYGQ83/A8sbMl+/FC0SQAyme+G1Nz00g7b/qYffLTuHSQuCR+g2o6k1+PpqQW1KHSTgQSX2zli/oO/K3yDJ8HlSCc/Fj3xTPLj3oAcV+vY9GCdAM/8PgNJ/WhMFWE8rq0FeBjQOp804g73D/wafn7Nz70F0JWAKY92O/RhzkBYPcTAig8FgMBgSqNRRuaOSR2WPSh+VvyIBSBJQsspigMs7c7snN6Pb4jEDqzQ2+4wfBISxuwl/59w41fe+WYiBbarN6FrZ7GOgqwFebxTYuz1pay0qyQK8l9gABKJBfnedR/52G23r/B1fpk0/AAp+u3IJoKJf80MDgwpXADH4E5IBWVxJpS1K68Jv4HsLMDNBEoODvh2YTvlsRjz8bPYInHkGg8FgMMYxUKmjckclj8oelT4qfyIBQ813wHpGuh6a/yU3NPU0sjwMTcHf+bK7J4v8EMjuKeV3gpkLA6tVN62ET6RUXe/+7tmm5UBbEuR7OjbBR7/B3xbU/96x56B48D8OiO3PYkGltO8zzxhoScD144AQfJpiDaQr4RV4r/+h53J+mZGQ9sBn3od//KLY8byBxZjG8OwyGAwGg3GUA5V8nmISJpPyRxKQRVfE7uZ3wusr5PpUeA8/m+pBt4QBr6sCxhGQUDctH3W6kt3LLiShlEfVV5y6e62R3y+D7eQeyIrtWHlx73CdrMB4EInCmfD6ZpAwZiLgd4Ag+LZjpgL+Zh9nJzAYDAaDUTEM2TOB+iYAKfChhYFk1zQPZkAc/O60Q99JUlsTsF1o3Gtr1+qVxKBLfqcKbN9zkGQH1i7Yd9C7g1wJFJ+AqYoYgEjVGbmmAYPBYDAYhwjjhXq0IHjJooDWgx9OEtknmkf+YSVIKpfB1h7dh9xL6/bPqsSOvRmxc48BhCCPRMFLFoW9wxU1iGIwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8F48+D/A4W3nxsHRC+LAAAAAElFTkSuQmCC" class="cs-logo" alt="CIP Payroll" onerror="this.style.display='none'">
+    <div class="cs-title">Welcome to PRISM Demo</div>
+    <div class="cs-sub">Enter your prospect's company name to personalize the presentation across all slides.</div>
+    <div class="cs-label">Client / Prospect Name</div>
+    <input type="text" class="cs-input" id="clientInput" placeholder="e.g. ABC Co." value="">
+    <div class="cs-label" style="margin-top:4px">Primary Contact Name</div>
+    <input type="text" class="cs-input" id="contactInput" placeholder="e.g. Jane Smith" value="">
+    <button class="cs-btn" id="cs-btn">Start Demo &rarr;</button>
+    <div class="cs-skip" id="cs-skip">Skip &mdash; use placeholders</div>
+  </div>
+</div>
+
+<!-- PROPOSAL MODAL -->
+<div id="proposalModal">
+  <div class="pm-card">
+    <div class="pm-header">
+      <button class="pm-close" id="pm-close">&#10005;</button>
+      <div class="pm-title">Request a Custom Proposal</div>
+      <div class="pm-sub">Tell us about <span class="client-name">your company</span> and we'll build a quote tailored to your needs.</div>
+    </div>
+    <div id="proposalForm" class="pm-body">
+      <div class="pm-field">
+        <label>Company Name</label>
+        <input type="text" id="pf-company" placeholder="ABC Co.">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="pm-field">
+          <label>Number of Employees</label>
+          <input type="number" id="pf-employees" placeholder="e.g. 75" min="1">
+        </div>
+        <div class="pm-field">
+          <label>Payroll Cycle</label>
+          <select id="pf-cycle">
+            <option value="">Select cycle...</option>
+            <option value="weekly">Weekly</option>
+            <option value="biweekly">Bi-Weekly</option>
+            <option value="semimonthly">Semi-Monthly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </div>
+      </div>
+      <div class="pm-field">
+        <label>Modules Interested In</label>
+        <div class="pm-modules">
+          <label class="pm-mod">
+            <input type="checkbox" value="payroll"> <span>&#128176; Core Payroll</span>
+          </label>
+          <label class="pm-mod">
+            <input type="checkbox" value="onboarding"> <span>&#129309; HR &amp; Onboarding</span>
+          </label>
+          <label class="pm-mod">
+            <input type="checkbox" value="benefits"> <span>&#10084;&#65039; Benefits Admin</span>
+          </label>
+          <label class="pm-mod">
+            <input type="checkbox" value="time"> <span>&#9200; Time &amp; Attendance</span>
+          </label>
+          <label class="pm-mod">
+            <input type="checkbox" value="performance"> <span>&#127775; Performance Mgmt</span>
+          </label>
+          <label class="pm-mod">
+            <input type="checkbox" value="recruiting"> <span>&#128269; Recruiting / ATS</span>
+          </label>
+        </div>
+      </div>
+      <div class="pm-field">
+        <label>Contact Email</label>
+        <input type="email" id="pf-email" placeholder="you@yourcompany.com">
+      </div>
+      <div class="pm-field">
+        <label>Additional Notes (optional)</label>
+        <input type="text" id="pf-notes" placeholder="Any specific requirements or questions?">
+      </div>
+      <button class="pm-submit" id="pm-submit">Send Proposal Request &rarr;</button>
+      <div style="text-align:center;margin-top:12px;font-size:11px;color:var(--text-light)">Our team typically responds within 1 business day &bull; <a href="mailto:payroll@askcip.com" style="color:var(--blue)">payroll@askcip.com</a></div>
+    </div>
+    <div id="proposalSuccess" class="pm-success" style="display:none">
+      <div class="ps-icon">&#127881;</div>
+      <h3>Proposal Request Sent!</h3>
+      <p>Thank you! Our team at CIP Payroll will follow up with a custom quote for <strong class="client-name">your company</strong> at <strong id="ps-email"></strong>.</p>
+      <p style="margin-top:12px">Questions in the meantime? Email us at <a href="mailto:payroll@askcip.com" style="color:var(--blue);font-weight:600">payroll@askcip.com</a></p>
+      <button class="pm-submit" id="pm-close-success" style="margin-top:24px;max-width:200px;margin-left:auto;margin-right:auto;display:block">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo-wrap">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAggAAACKCAYAAADPG7KZAAAACXBIWXMAAA7EAAAOxAGVKw4bAAADYWlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSfvu78nIGlkPSdXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQnPz4KPHg6eG1wbWV0YSB4bWxuczp4PSdhZG9iZTpuczptZXRhLyc+CjxyZGY6UkRGIHhtbG5zOnJkZj0naHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyc+CgogPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9JycKICB4bWxuczpBdHRyaWI9J2h0dHA6Ly9ucy5hdHRyaWJ1dGlvbi5jb20vYWRzLzEuMC8nPgogIDxBdHRyaWI6QWRzPgogICA8cmRmOlNlcT4KICAgIDxyZGY6bGkgcmRmOnBhcnNlVHlwZT0nUmVzb3VyY2UnPgogICAgIDxBdHRyaWI6Q3JlYXRlZD4yMDI1LTA5LTI0PC9BdHRyaWI6Q3JlYXRlZD4KICAgICA8QXR0cmliOkV4dElkPmI3NWI3NjQzLTg0NWMtNDIwZi1hN2U4LTNkZDkxNzdlNDU1NTwvQXR0cmliOkV4dElkPgogICAgIDxBdHRyaWI6RmJJZD41MjUyNjU5MTQxNzk1ODA8L0F0dHJpYjpGYklkPgogICAgIDxBdHRyaWI6VG91Y2hUeXBlPjI8L0F0dHJpYjpUb3VjaFR5cGU+CiAgICA8L3JkZjpsaT4KICAgPC9yZGY6U2VxPgogIDwvQXR0cmliOkFkcz4KIDwvcmRmOkRlc2NyaXB0aW9uPgoKIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PScnCiAgeG1sbnM6ZGM9J2h0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvJz4KICA8ZGM6dGl0bGU+CiAgIDxyZGY6QWx0PgogICAgPHJkZjpsaSB4bWw6bGFuZz0neC1kZWZhdWx0Jz5DSVAgUGF5cm9sbCBMb2dvIC0gMTwvcmRmOmxpPgogICA8L3JkZjpBbHQ+CiAgPC9kYzp0aXRsZT4KIDwvcmRmOkRlc2NyaXB0aW9uPgo8L3JkZjpSREY+CjwveDp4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" alt="CIP Payroll" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+        <span style="display:none;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:800;letter-spacing:2px;color:#FFCC49">CIP PAYROLL</span>
+      </div>
+      <div class="demo-badge">&#9679; Live Demo</div>
+    </div>
+    <div class="topbar-right">
+      <span class="slide-counter" id="slideCounter">Slide 1 of 10</span>
+      <button class="btn-speaker" id="speakerToggle">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        Speaker Notes
+      </button>
+    </div>
+  </header>
+
+  <!-- SECTION NAV -->
+  <nav class="section-nav" id="sectionNav">
+    <button data-slide="0" class="active"><span class="nav-num">1</span> Overview</button>
+    <button data-slide="1"><span class="nav-num">2</span> Access &amp; Login</button>
+    <button data-slide="2"><span class="nav-num">3</span> Onboarding</button>
+    <button data-slide="3"><span class="nav-num">4</span> Employee Dashboard</button>
+    <button data-slide="4"><span class="nav-num">5</span> Time &amp; Attendance</button>
+    <button data-slide="5"><span class="nav-num">6</span> Benefits</button>
+    <button data-slide="6"><span class="nav-num">7</span> Pay &amp; Tax</button>
+    <button data-slide="7"><span class="nav-num">8</span> Org Chart</button>
+    <button data-slide="8"><span class="nav-num">9</span> Performance</button>
+    <button data-slide="9"><span class="nav-num">10</span> Why PRISM</button>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="slide-panel">
+      <div class="slide-viewport">
+
+        <!-- SLIDE 0: TITLE -->
+        <div class="slide active" id="slide-0">
+          <div class="title-slide">
+            <div class="hero-tag">&#9679; Interactive Product Demo</div>
+            <h1>Welcome to <span>PRISM</span></h1>
+            <p class="subtitle">CIP Payroll's all-in-one HR &amp; Payroll platform &mdash; built to simplify your people operations from hire to retire.</p>
+            <div class="client-pill">Prepared for <strong class="client-name">ABC Co.</strong> &nbsp;|&nbsp; <span id="demo-date"></span></div>
+            <div class="agenda">
+              <div class="agenda-item"><div class="ai-num">1</div><div class="ai-title">Platform Overview</div><div class="ai-sub">Web-based, mobile-ready, zero install</div></div>
+              <div class="agenda-item"><div class="ai-num">2</div><div class="ai-title">Employee Onboarding</div><div class="ai-sub">Digital wizard, I-9, direct deposit, W-4</div></div>
+              <div class="agenda-item"><div class="ai-num">3</div><div class="ai-title">Self-Service Portal</div><div class="ai-sub">Dashboard, time off, pay stubs, tax forms</div></div>
+              <div class="agenda-item"><div class="ai-num">4</div><div class="ai-title">Time &amp; Attendance</div><div class="ai-sub">Clock in/out, geolocation, OT calc</div></div>
+              <div class="agenda-item"><div class="ai-num">5</div><div class="ai-title">Benefits Enrollment</div><div class="ai-sub">Guided wizard, plan comparison, auto-sync</div></div>
+              <div class="agenda-item"><div class="ai-num">6</div><div class="ai-title">Performance Management</div><div class="ai-sub">Reviews, PIPs, competency tracking</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 1: ACCESS & LOGIN -->
+        <div class="slide" id="slide-1">
+          <div class="slide-header">
+            <div class="slide-eyebrow"><span class="dot"></span> Platform Foundation</div>
+            <h2 class="slide-title">Access from Anywhere, Any Device</h2>
+            <p class="slide-desc">PRISM is 100% web-based with nothing to install. Employees and administrators access everything through a secure browser or the native mobile app.</p>
+          </div>
+          <div class="mockup-wrap">
+            <div class="mockup-browser-bar">
+              <div class="browser-dots"><span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span></div>
+              <div class="browser-url">&#128274; app.cipprism.com/login</div>
+            </div>
+            <div style="background:linear-gradient(135deg,#0C245C 0%,#163D9B 100%);padding:40px;display:flex;align-items:center;justify-content:center;min-height:220px">
+              <div style="background:white;border-radius:16px;padding:32px 36px;max-width:340px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+                <div style="text-align:center;margin-bottom:24px">
+                  <div style="font-family:'Montserrat',sans-serif;font-size:20px;font-weight:800;color:#0C245C">CIP PRISM</div>
+                  <div style="font-size:12px;color:#718096;margin-top:4px">Sign in to your account</div>
+                </div>
+                <div style="margin-bottom:12px"><div style="font-size:11px;font-weight:600;color:#4A5568;margin-bottom:5px">Email Address</div><div style="background:#F4F6F6;border:1px solid #E8ECEC;border-radius:7px;padding:10px 14px;font-size:13px;color:#A0AEC0"><span class="client-email-mock">contact@clientco.com</span></div></div>
+                <div style="margin-bottom:20px"><div style="font-size:11px;font-weight:600;color:#4A5568;margin-bottom:5px">Password</div><div style="background:#F4F6F6;border:1px solid #E8ECEC;border-radius:7px;padding:10px 14px;font-size:13px;color:#A0AEC0">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</div></div>
+                <div style="background:#163D9B;color:white;border-radius:8px;padding:12px;text-align:center;font-size:14px;font-weight:700;font-family:'Montserrat',sans-serif">Sign In</div>
+                <div style="text-align:center;margin-top:14px;font-size:11px;color:#A2D2FA">Single Sign-On (SSO) Available</div>
+              </div>
+            </div>
+          </div>
+          <div class="pill-row">
+            <div class="pill"><span class="pill-dot"></span> 100% Web-Based</div>
+            <div class="pill"><span class="pill-dot blue"></span> iOS &amp; Android Apps</div>
+            <div class="pill"><span class="pill-dot gold"></span> Mobile Responsive</div>
+            <div class="pill"><span class="pill-dot"></span> No Local Install Required</div>
+            <div class="pill"><span class="pill-dot blue"></span> Single Sign-On Ready</div>
+          </div>
+          <div class="feature-grid">
+            <div class="feature-card accent-blue"><div class="fc-icon blue">&#127760;</div><div class="fc-title">Web Browser Access</div><div class="fc-body">Log in from Chrome, Safari, Edge, or any modern browser &mdash; no plugins, no downloads, ever.</div></div>
+            <div class="feature-card accent-teal"><div class="fc-icon teal">&#128241;</div><div class="fc-title">Native Mobile Apps</div><div class="fc-body">Available on the Apple App Store and Google Play Store for employees who prefer a dedicated app experience.</div></div>
+          </div>
+        </div>
+
+        <!-- SLIDE 2: ONBOARDING -->
+        <div class="slide" id="slide-2">
+          <div class="slide-header">
+            <div class="slide-eyebrow"><span class="dot"></span> Employee Lifecycle</div>
+            <h2 class="slide-title">Digital Onboarding Wizard</h2>
+            <p class="slide-desc">From the moment a hire decision is made, PRISM automates the onboarding journey &mdash; guiding new employees step-by-step through every requirement.</p>
+          </div>
+          <div class="wizard-steps">
+            <div class="wizard-step done"><div class="step-num"></div><div>Personal Info</div></div>
+            <div class="wizard-step done"><div class="step-num"></div><div>I-9 Verify</div></div>
+            <div class="wizard-step current"><div class="step-num" style="background:rgba(255,255,255,.3)">3</div><div>Direct Deposit</div></div>
+            <div class="wizard-step"><div class="step-num">4</div><div>Tax Forms</div></div>
+            <div class="wizard-step"><div class="step-num">5</div><div>Benefits</div></div>
+            <div class="wizard-step"><div class="step-num">6</div><div>Agreements</div></div>
+            <div class="wizard-step"><div class="step-num">7</div><div>Review &amp; Submit</div></div>
+          </div>
+          <div class="feature-grid">
+            <div class="feature-card accent-blue"><div class="fc-icon blue">&#9997;</div><div class="fc-title">Digital I-9 Verification</div><div class="fc-body">Two-step: employee uploads documents; admin verifies physical IDs. Supports passport, driver's license, Social Security card, and more.</div></div>
+            <div class="feature-card accent-teal"><div class="fc-icon teal">&#127968;</div><div class="fc-title">Direct Deposit Setup</div><div class="fc-body">Multiple accounts via flat dollar, percentage of pay, or remainder of check methods &mdash; all within the onboarding flow.</div></div>
+            <div class="feature-card accent-gold"><div class="fc-icon gold">&#128203;</div><div class="fc-title">Simplified W-4</div><div class="fc-body">Complex IRS W-4 converted into plain-English questions. System auto-generates the official W-4 based on responses.</div></div>
+            <div class="feature-card accent-navy"><div class="fc-icon navy">&#128101;</div><div class="fc-title">Multiple Templates</div><div class="fc-body">Create different onboarding experiences per role or department. Custom intake forms capture any extra info you need.</div></div>
+          </div>
+          <div class="callout">
+            <div class="callout-icon">&#128640;</div>
+            <div>
+              <div class="callout-title">Optional: Applicant Tracking &amp; Recruiting Add-On</div>
+              <div class="callout-body">Post jobs to major boards, conduct digital interviews, run background checks, and send electronic offer letters. When you click "Hire," onboarding triggers automatically.</div>
+            </div>
+          </div>
+          <div class="section-label">Automated Task Assignment on Day 1</div>
+          <div class="action-list">
+            <div class="action-item"><div class="action-num" style="background:#008374">-1d</div><div class="action-content"><div class="ac-title">Day Before Start &rarr; IT Team</div><div class="ac-desc">Assign network credentials, laptop setup, and cell phone provisioning</div></div></div>
+            <div class="action-item"><div class="action-num">1</div><div class="action-content"><div class="ac-title">Start Date &rarr; HR Team</div><div class="ac-desc">Conduct welcome call and assign mandatory training modules</div></div></div>
+            <div class="action-item"><div class="action-num">2</div><div class="action-content"><div class="ac-title">Day 2 &rarr; Manager</div><div class="ac-desc">Send team introduction email and schedule department walkthrough</div></div></div>
+          </div>
+        </div>
+
+        <!-- SLIDE 3: DASHBOARD -->
+        <div class="slide" id="slide-3">
+          <div class="slide-header">
+            <div class="slide-eyebrow"><span class="dot"></span> Employee Self-Service</div>
+            <h2 class="slide-title">The Employee Dashboard</h2>
+            <p class="slide-desc">A single hub where employees handle 90&ndash;95% of their HR needs &mdash; without ever calling HR or completing paper forms.</p>
+          </div>
+          <div class="mockup-wrap">
+            <div class="mockup-browser-bar">
+              <div class="browser-dots"><span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span></div>
+              <div class="browser-url">&#128274; app.cipprism.com/dashboard</div>
+            </div>
+            <div class="dash-mock">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+                <div>
+                  <div style="font-family:'Montserrat',sans-serif;font-size:16px;font-weight:800;color:#0C245C">Good morning, <span class="client-contact">[Client Contact]</span> &#128075;</div>
+                  <div style="font-size:12px;color:#718096"><span id="dash-date-display">Monday, March 16, 2026</span> &nbsp;|&nbsp; <span class="client-name">ABC Co.</span></div>
+                </div>
+                <div style="display:flex;gap:10px">
+                  <div style="background:#163D9B;color:white;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:700">Clock In</div>
+                  <div style="background:#E8ECEC;color:#4A5568;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600">Request Time Off</div>
+                </div>
+              </div>
+              <div class="dash-grid">
+                <div class="dash-stat"><div class="ds-label">Hours This Week</div><div class="ds-value">32.5</div><div class="ds-sub">of 40 scheduled</div></div>
+                <div class="dash-stat teal"><div class="ds-label">PTO Balance</div><div class="ds-value">14.5</div><div class="ds-sub">days available</div></div>
+                <div class="dash-stat gold"><div class="ds-label">Next Payday</div><div class="ds-value">Mar 21</div><div class="ds-sub">Direct deposit</div></div>
+                <div class="dash-stat navy"><div class="ds-label">Open Enrollment</div><div class="ds-value">8 days</div><div class="ds-sub">remaining</div></div>
+              </div>
+              <div class="dash-row">
+                <div class="dash-card">
+                  <div class="dc-title">Recent Activity</div>
+                  <div class="dc-item"><span class="dc-name">Time Off Request &mdash; Mar 25</span><span class="dc-badge green">Approved</span></div>
+                  <div class="dc-item"><span class="dc-name">Pay Stub &mdash; Mar 7</span><span class="dc-badge blue">Available</span></div>
+                  <div class="dc-item"><span class="dc-name">Benefits Update &mdash; Mar 1</span><span class="dc-badge green">Complete</span></div>
+                  <div class="dc-item"><span class="dc-name">Performance Review</span><span class="dc-badge amber">Pending Sign</span></div>
+                </div>
+                <div class="dash-card">
+                  <div class="dc-title">Quick Actions</div>
+                  <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+                    <div style="background:#F4F6F6;border-radius:7px;padding:10px 12px;font-size:12px;font-weight:500;color:#163D9B">&#128190; View Pay Stubs</div>
+                    <div style="background:#F4F6F6;border-radius:7px;padding:10px 12px;font-size:12px;font-weight:500;color:#163D9B">&#128203; Update W-4</div>
+                    <div style="background:#F4F6F6;border-radius:7px;padding:10px 12px;font-size:12px;font-weight:500;color:#163D9B">&#127970; View Benefits</div>
+                    <div style="background:#F4F6F6;border-radius:7px;padding:10px 12px;font-size:12px;font-weight:500;color:#163D9B">&#128198; Company Calendar</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pill-row">
+            <div class="pill"><span class="pill-dot"></span> 90&ndash;95% Self-Service Rate</div>
+            <div class="pill"><span class="pill-dot blue"></span> Real-Time Data</div>
+            <div class="pill"><span class="pill-dot gold"></span> Mobile Optimized</div>
+          </div>
+        </div>
+
+        <!-- SLIDE 4: TIME & ATTENDANCE -->
+        <div class="slide" id="slide-4">
+          <div class="slide-header">
+            <div class="slide-eyebrow"><span class="dot"></span> Time Management</div>
+            <h2 class="slide-title">Time &amp; Attendance</h2>
+            <p class="slide-desc">Employees clock in and out through the portal or mobile app. Hours feed automatically into payroll &mdash; no manual calculations, no spreadsheets.</p>
+          </div>
+          <div class="feature-grid">
+            <div class="feature-card accent-blue"><div class="fc-icon blue">&#9200;</div><div class="fc-title">One-Click Clock In / Out</div><div class="fc-body">Employees clock in and out from their dashboard or mobile app. Daily totals and accumulated hours are always visible in real time.</div></div>
+            <div class="feature-card accent-teal"><div class="fc-icon teal">&#128200;</div><div class="fc-title">Automatic Payroll Feed</div><div class="fc-body">Clocked hours flow directly into payroll. Overtime is automatically calculated when thresholds are exceeded &mdash; no manual entry.</div></div>
+            <div class="feature-card accent-gold"><div class="fc-icon gold">&#128205;</div><div class="fc-title">Geolocation Tracking</div><div class="fc-body">Optional GPS verification shows a Google Map of clock-in/out locations for remote and field employees. Configurable by employer.</div></div>
+            <div class="feature-card accent-navy"><div class="fc-icon navy">&#128197;</div><div class="fc-title">Time Off Integration</div><div class="fc-body">Approved PTO automatically populates in timesheets. For exempt employees, pay stubs itemize salary vs. time off amounts clearly.</div></div>
+          </div>
+          <div class="mockup-wrap">
+            <div class="mockup-browser-bar">
+              <div class="browser-dots"><span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span></div>
+              <div class="browser-url">&#128274; app.cipprism.com/time/timesheet</div>
+            </div>
+            <div style="padding:20px;background:var(--bg)">
+              <div style="font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;color:#0C245C;margin-bottom:12px">Week of March 10 &ndash; 16, 2026 &mdash; <span class="client-contact">[Client Contact]</span></div>
+              <div style="background:white;border-radius:10px;overflow:hidden;border:1px solid #E8ECEC">
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;background:#F4F6F6;border-bottom:1px solid #E8ECEC">
+                  <div style="padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;color:#718096">Day</div>
+                  <div style="padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;color:#718096">Clock In</div>
+                  <div style="padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;color:#718096">Clock Out</div>
+                  <div style="padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;color:#718096">Hours</div>
+                  <div style="padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;color:#718096">Status</div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;border-bottom:1px solid #F4F6F6"><div style="padding:10px 14px;font-size:12px;font-weight:600;color:#0C245C">Mon 3/10</div><div style="padding:10px 14px;font-size:12px;color:#4A5568">8:02 AM</div><div style="padding:10px 14px;font-size:12px;color:#4A5568">5:05 PM</div><div style="padding:10px 14px;font-size:12px;font-weight:700;color:#008374">9.0h</div><div style="padding:10px 14px"><span style="background:#E6F4F2;color:#008374;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700">Approved</span></div></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;border-bottom:1px solid #F4F6F6"><div style="padding:10px 14px;font-size:12px;font-weight:600;color:#0C245C">Tue 3/11</div><div style="padding:10px 14px;font-size:12px;color:#4A5568">8:15 AM</div><div style="padding:10px 14px;font-size:12px;color:#4A5568">5:00 PM</div><div style="padding:10px 14px;font-size:12px;font-weight:700;color:#008374">8.75h</div><div style="padding:10px 14px"><span style="background:#E6F4F2;color:#008374;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700">Approved</span></div></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;border-bottom:1px solid #F4F6F6;background:#FFFBEB"><div style="padding:10px 14px;font-size:12px;font-weight:600;color:#0C245C">Wed 3/12</div><div style="padding:10px 14px;font-size:12px;color:#A2D2FA">&mdash;</div><div style="padding:10px 14px;font-size:12px;color:#A2D2FA">&mdash;</div><div style="padding:10px 14px;font-size:12px;font-weight:700;color:#D97706">8.0h</div><div style="padding:10px 14px"><span style="background:#FFFBEB;color:#D97706;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700">PTO</span></div></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;border-bottom:1px solid #F4F6F6"><div style="padding:10px 14px;font-size:12px;font-weight:600;color:#0C245C">Thu 3/13</div><div style="padding:10px 14px;font-size:12px;color:#4A5568">7:58 AM</div><div style="padding:10px 14px;font-size:12px;color:#4A5568">4:55 PM</div><div style="padding:10px 14px;font-size:12px;font-weight:700;color:#008374">8.93h</div><div style="padding:10px 14px"><span style="background:#E6F4F2;color:#008374;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700">Approved</span></div></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;background:#EEF2FF"><div style="padding:10px 14px;font-size:12px;font-weight:600;color:#0C245C">Fri 3/14</div><div style="padding:10px 14px;font-size:12px;color:#4A5568">8:05 AM</div><div style="padding:10px 14px;font-size:12px;color:#A0AEC0">In Progress</div><div style="padding:10px 14px;font-size:12px;font-weight:700;color:#163D9B">5.82h</div><div style="padding:10px 14px"><span style="background:#EEF2FF;color:#163D9B;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700">Active</span></div></div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;margin-top:10px;gap:20px">
+                <div style="font-size:12px;color:#718096">Total: <strong style="color:#0C245C">40.5h</strong></div>
+                <div style="font-size:12px;color:#D97706">Overtime: <strong>0.5h</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 5: BENEFITS -->
+        <div class="slide" id="slide-5">
+          <div class="slide-header">
+            <div class="slide-eyebrow"><span class="dot"></span> Benefits Administration</div>
+            <h2 class="slide-title">Benefits Enrollment &mdash; Guided &amp; Intelligent</h2>
+            <p class="slide-desc">A wizard-based enrollment experience with built-in eligibility intelligence. When employees elect benefits, deductions automatically populate in payroll.</p>
+          </div>
+          <div class="benefits-grid">
+            <div class="benefit-card selected"><div class="bc-icon">&#10084;&#65039;</div><div class="bc-name">Medical</div><div class="bc-cost">$187/mo employee</div></div>
+            <div class="benefit-card selected"><div class="bc-icon">&#129463;</div><div class="bc-name">Dental</div><div class="bc-cost">$22/mo employee</div></div>
+            <div class="benefit-card selected"><div class="bc-icon">&#128065;</div><div class="bc-name">Vision</div><div class="bc-cost">$8/mo employee</div></div>
+            <div class="benefit-card"><div class="bc-icon">&#128970;</div><div class="bc-name">HSA</div><div class="bc-cost">Up to $4,300/yr</div></div>
+            <div class="benefit-card selected"><div class="bc-icon">&#128176;</div><div class="bc-name">401(k)</div><div class="bc-cost">3% employer match</div></div>
+            <div class="benefit-card"><div class="bc-icon">&#128737;</div><div class="bc-name">Life Insurance</div><div class="bc-cost">2x annual salary</div></div>
+          </div>
+          <div class="feature-grid">
+            <div class="feature-card accent-blue"><div class="fc-icon blue">&#129504;</div><div class="fc-title">Eligibility Rules Engine</div><div class="fc-body">Built-in intelligence prevents enrollment errors. The system automatically blocks FSA enrollment if HSA is selected &mdash; protecting employees from IRS compliance issues.</div></div>
+            <div class="feature-card accent-teal"><div class="fc-icon teal">&#128279;</div><div class="fc-title">Automatic Payroll Sync</div><div class="fc-body">Elected benefit amounts instantly appear as payroll deductions. No double entry, no spreadsheets. The system connects the dots automatically.</div></div>
+            <div class="feature-card accent-gold"><div class="fc-icon gold">&#128101;</div><div class="fc-title">Dependent Management</div><div class="fc-body">Add and manage dependents per benefit plan. Compare coverage options side-by-side before submitting.</div></div>
+            <div class="feature-card accent-navy"><div class="fc-icon navy">&#128396;</div><div class="fc-title">Electronic Sign-Off</div><div class="fc-body">Employee reviews a confirmation page showing all costs, signs off electronically, and submits for HR approval &mdash; fully auditable.</div></div>
+          </div>
+        </div>
+
+        <!-- SLIDE 6: PAY & TAX -->
+        <div class="slide" id="slide-6">
+          <div class="slide-header">
+            <div class="slide-eyebrow"><span class="dot"></span> Payroll &amp; Tax</div>
+            <h2 class="slide-title">Pay Stubs, W-2s &amp; Tax Management</h2>
+            <p class="slide-desc">Employees have instant 24/7 access to their complete pay history and tax documents &mdash; and can update withholdings at any time without HR involvement.</p>
+          </div>
+          <div class="mockup-wrap">
+            <div class="mockup-browser-bar">
+              <div class="browser-dots"><span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span></div>
+              <div class="browser-url">&#128274; app.cipprism.com/pay/stub/2026-03-07</div>
+            </div>
+            <div style="padding:24px;background:var(--bg)">
+              <div style="background:white;border-radius:10px;border:1px solid #E8ECEC;overflow:hidden">
+                <div style="background:linear-gradient(135deg,#0C245C,#163D9B);padding:20px 24px;color:white">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                    <div><div style="font-family:'Montserrat',sans-serif;font-size:14px;font-weight:800">PAY STATEMENT</div><div style="font-size:12px;opacity:.7;margin-top:3px">Pay Period: Feb 22 &ndash; Mar 7, 2026</div></div>
+                    <div style="text-align:right"><div style="font-size:11px;opacity:.6">Net Pay</div><div style="font-family:'Montserrat',sans-serif;font-size:28px;font-weight:800;color:#FFCC49">$3,847.22</div></div>
+                  </div>
+                  <div style="margin-top:16px;font-size:12px;opacity:.7"><span class="client-contact">[Client Contact]</span> &nbsp;|&nbsp; Direct Deposit &mdash; Chase &bull;&bull;&bull;&bull;4821 &nbsp;|&nbsp; Paid: Mar 7, 2026</div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid #F4F6F6">
+                  <div style="padding:16px 24px;border-right:1px solid #F4F6F6">
+                    <div style="font-size:11px;font-weight:700;color:#718096;text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">Earnings</div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid #F4F6F6"><span style="color:#4A5568">Regular Salary</span><span style="font-weight:600;color:#0C245C">$4,583.33</span></div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid #F4F6F6"><span style="color:#4A5568">Holiday Pay</span><span style="font-weight:600;color:#0C245C">$208.33</span></div>
+                    <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;font-weight:700"><span style="color:#0C245C">Gross Pay</span><span style="color:#0C245C">$4,791.66</span></div>
+                  </div>
+                  <div style="padding:16px 24px">
+                    <div style="font-size:11px;font-weight:700;color:#718096;text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">Deductions</div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid #F4F6F6"><span style="color:#4A5568">Federal Tax</span><span style="font-weight:600;color:#EF4444">-$622.91</span></div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid #F4F6F6"><span style="color:#4A5568">Medical (BCBS)</span><span style="font-weight:600;color:#EF4444">-$187.00</span></div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid #F4F6F6"><span style="color:#4A5568">401(k) 6%</span><span style="font-weight:600;color:#EF4444">-$134.53</span></div>
+                    <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;font-weight:700"><span style="color:#0C245C">Total Deductions</span><span style="color:#EF4444">-$944.44</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="feature-grid">
+            <div class="feature-card accent-blue"><div class="fc-icon blue">&#128196;</div><div class="fc-title">Historical Pay Stubs</div><div class="fc-body">Employees view, download, and print all previous pay stubs at any time &mdash; reducing HR inquiries about past pay periods to zero.</div></div>
+            <div class="feature-card accent-teal"><div class="fc-icon teal">&#128203;</div><div class="fc-title">W-2 &amp; W-4 Self-Service</div><div class="fc-body">W-2s available for download at year-end. W-4 withholdings can be updated year-round, taking effect on the very next payroll run.</div></div>
+          </div>
+        </div>
+
+        <!-- SLIDE 7: ORG CHART -->
+        <div class="slide" id="slide-7">
+          <div class="slide-header">
+            <div class="slide-eyebrow"><span class="dot"></span> Company Structure</div>
+            <h2 class="slide-title">Org Chart &amp; Company Directory</h2>
+            <p class="slide-desc">An automatically generated, always up-to-date organizational chart &mdash; built from reporting relationships in the system. No manual maintenance required.</p>
+          </div>
+          <div class="mockup-wrap">
+            <div class="mockup-browser-bar">
+              <div class="browser-dots"><span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span></div>
+              <div class="browser-url">&#128274; app.cipprism.com/company/org-chart &mdash; <span class="client-name">ABC Co.</span></div>
+            </div>
+            <div style="padding:28px;background:var(--bg);overflow:auto">
+              <div style="text-align:center">
+                <div style="display:inline-block;min-width:600px">
+                  <!-- Regional Manager -->
+                  <div style="display:flex;justify-content:center;margin-bottom:0">
+                    <div style="background:#0C245C;color:white;border-radius:12px;padding:14px 24px;min-width:160px;text-align:center;border:2px solid #FFCC49;box-shadow:0 4px 16px rgba(12,36,92,.3)">
+                      <div style="font-size:24px;margin-bottom:6px">&#128084;</div>
+                      <div style="font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700">Michael Scott</div>
+                      <div style="font-size:10px;opacity:.75;margin-top:2px">Regional Manager</div>
+                      <div style="font-size:10px;opacity:.55;margin-top:1px">Dunder Mifflin</div>
+                    </div>
+                  </div>
+                  <!-- Connector vertical -->
+                  <div style="height:20px;width:1px;background:#CBD5E0;margin:0 auto"></div>
+                  <!-- Horizontal connector bar -->
+                  <div style="height:1px;background:#CBD5E0;width:480px;margin:0 auto"></div>
+                  <!-- VP Level -->
+                  <div style="display:flex;justify-content:center;gap:0;margin-top:0">
+                    <!-- Dwight -->
+                    <div style="display:flex;flex-direction:column;align-items:center;flex:1">
+                      <div style="height:20px;width:1px;background:#CBD5E0"></div>
+                      <div style="background:#163D9B;color:white;border-radius:10px;padding:12px 16px;min-width:140px;text-align:center;border:2px solid #A2D2FA">
+                        <div style="font-size:20px;margin-bottom:4px">&#127959;</div>
+                        <div style="font-size:12px;font-weight:700">Dwight Schrute</div>
+                        <div style="font-size:10px;opacity:.7;margin-top:2px">Asst. Regional Mgr</div>
+                      </div>
+                      <!-- Dwight's reports -->
+                      <div style="height:14px;width:1px;background:#CBD5E0"></div>
+                      <div style="height:1px;background:#CBD5E0;width:200px"></div>
+                      <div style="display:flex;gap:12px">
+                        <div style="display:flex;flex-direction:column;align-items:center">
+                          <div style="height:14px;width:1px;background:#CBD5E0"></div>
+                          <div style="background:white;border:1px solid #E8ECEC;border-radius:8px;padding:8px 12px;min-width:100px;text-align:center;font-size:11px">
+                            <div style="font-size:16px;margin-bottom:3px">&#127807;</div>
+                            <div style="font-weight:700;color:#0C245C">Angela Martin</div>
+                            <div style="color:#718096;font-size:10px">Head of Accounting</div>
+                          </div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;align-items:center">
+                          <div style="height:14px;width:1px;background:#CBD5E0"></div>
+                          <div style="background:white;border:1px solid #E8ECEC;border-radius:8px;padding:8px 12px;min-width:100px;text-align:center;font-size:11px">
+                            <div style="font-size:16px;margin-bottom:3px">&#128171;</div>
+                            <div style="font-weight:700;color:#0C245C">Mose Schrute</div>
+                            <div style="color:#718096;font-size:10px">Field Operations</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Jim -->
+                    <div style="display:flex;flex-direction:column;align-items:center;flex:1">
+                      <div style="height:20px;width:1px;background:#CBD5E0"></div>
+                      <div style="background:#163D9B;color:white;border-radius:10px;padding:12px 16px;min-width:140px;text-align:center;border:2px solid #A2D2FA">
+                        <div style="font-size:20px;margin-bottom:4px">&#128083;</div>
+                        <div style="font-size:12px;font-weight:700">Jim Halpert</div>
+                        <div style="font-size:10px;opacity:.7;margin-top:2px">Sr. Sales Rep</div>
+                      </div>
+                      <div style="height:14px;width:1px;background:#CBD5E0"></div>
+                      <div style="display:flex;flex-direction:column;align-items:center">
+                        <div style="background:white;border:1px solid #E8ECEC;border-radius:8px;padding:8px 12px;min-width:120px;text-align:center;font-size:11px">
+                          <div style="font-size:16px;margin-bottom:3px">&#128149;</div>
+                          <div style="font-weight:700;color:#0C245C">Pam Beesly</div>
+                          <div style="color:#718096;font-size:10px">Office Administrator</div>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Ryan -->
+                    <div style="display:flex;flex-direction:column;align-items:center;flex:1">
+                      <div style="height:20px;width:1px;background:#CBD5E0"></div>
+                      <div style="background:#163D9B;color:white;border-radius:10px;padding:12px 16px;min-width:140px;text-align:center;border:2px solid #A2D2FA">
+                        <div style="font-size:20px;margin-bottom:4px">&#128187;</div>
+                        <div style="font-size:12px;font-weight:700">Ryan Howard</div>
+                        <div style="font-size:10px;opacity:.7;margin-top:2px">Director, IT</div>
+                      </div>
+                      <div style="height:14px;width:1px;background:#CBD5E0"></div>
+                      <div style="display:flex;flex-direction:column;align-items:center">
+                        <div style="background:white;border:1px solid #E8ECEC;border-radius:8px;padding:8px 12px;min-width:120px;text-align:center;font-size:11px">
+                          <div style="font-size:16px;margin-bottom:3px">&#128222;</div>
+                          <div style="font-weight:700;color:#0C245C">Kelly Kapoor</div>
+                          <div style="color:#718096;font-size:10px">Customer Service</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="feature-grid">
+            <div class="feature-card accent-blue"><div class="fc-icon blue">&#9889;</div><div class="fc-title">Auto-Generated &amp; Always Current</div><div class="fc-body">The org chart builds itself from reporting relationships in PRISM. Promotions, transfers, and exits update the chart automatically.</div></div>
+            <div class="feature-card accent-teal"><div class="fc-icon teal">&#128100;</div><div class="fc-title">Company Directory</div><div class="fc-body">Search any employee by name, role, or department. View contact info and reporting relationships &mdash; all in one place.</div></div>
+            <div class="feature-card accent-gold"><div class="fc-icon gold">&#127881;</div><div class="fc-title">Peer Recognition</div><div class="fc-body">Employees can publicly recognize and praise colleagues &mdash; building a culture of appreciation without extra tooling.</div></div>
+            <div class="feature-card accent-navy"><div class="fc-icon navy">&#128197;</div><div class="fc-title">Calendar Integration</div><div class="fc-body">Syncs with Outlook and Google Calendar. View team birthdays, PTO, company holidays, and events on a shared organizational calendar.</div></div>
+          </div>
+        </div>
+
+        <!-- SLIDE 8: PERFORMANCE -->
+        <div class="slide" id="slide-8">
+          <div class="slide-header">
+            <div class="slide-eyebrow"><span class="dot"></span> Talent Development</div>
+            <h2 class="slide-title">Performance Management</h2>
+            <p class="slide-desc">Fully configurable performance reviews with competency libraries, self-assessments, manager feedback, and electronic sign-off workflows.</p>
+          </div>
+          <div class="perf-review">
+            <div class="perf-header">
+              <div class="perf-employee">
+                <div class="perf-avatar" id="perf-initials">CC</div>
+                <div><div class="perf-name client-contact">[Client Contact]</div><div class="perf-role">Head of HR &nbsp;&middot;&nbsp; Annual Review FY2026 &nbsp;&middot;&nbsp; <span class="client-name">ABC Co.</span></div></div>
+              </div>
+              <div class="perf-status">In Progress</div>
+            </div>
+            <div class="section-label">Competency Ratings</div>
+            <div class="rating-row"><span class="rating-label">Leadership &amp; Influence</span><div class="rating-stars"><span class="star">&#9733;</span><span class="star">&#9733;</span><span class="star">&#9733;</span><span class="star">&#9733;</span><span class="star empty">&#9733;</span></div></div>
+            <div class="rating-row"><span class="rating-label">Communication Skills</span><div class="rating-stars"><span class="star">&#9733;</span><span class="star">&#9733;</span><span class="star">&#9733;</span><span class="star">&#9733;</span><span class="star">&#9733;</span></div></div>
+            <div class="rating-row"><span class="rating-label">Problem Solving</span><div class="rating-stars"><span class="star">&#9733;</span><span class="star">&#9733;</span><span class="star">&#9733;</span><span class="star">&#9733;</span><span class="star empty">&#9733;</span></div></div>
+            <div class="rating-row"><span class="rating-label">Collaboration &amp; Teamwork</span><div class="rating-stars"><span class="star">&#9733;</span><span class="star">&#9733;</span><span class="star">&#9733;</span><span class="star">&#9733;</span><span class="star">&#9733;</span></div></div>
+          </div>
+          <div class="feature-grid">
+            <div class="feature-card accent-blue"><div class="fc-icon blue">&#128218;</div><div class="fc-title">Competency Library</div><div class="fc-body">Pre-built library ready to use, or fully customizable to match your organization's values and language.</div></div>
+            <div class="feature-card accent-teal"><div class="fc-icon teal">&#128221;</div><div class="fc-title">Self-Assessment + Manager Review</div><div class="fc-body">Employees rate themselves first; managers add their own ratings. Manager scores can optionally be hidden until the discussion meeting.</div></div>
+            <div class="feature-card accent-gold"><div class="fc-icon gold">&#9889;</div><div class="fc-title">Review Automation</div><div class="fc-body">Set a review date once &mdash; the system auto-creates next year's review automatically. Annual, quarterly, and new hire reviews all supported.</div></div>
+            <div class="feature-card accent-navy"><div class="fc-icon navy">&#128396;</div><div class="fc-title">Electronic Sign-Off Workflow</div><div class="fc-body">Employee signs &rarr; Manager signs &rarr; HR signs. Full audit trail. Also supports PIPs, grant reviews, and investigation documentation.</div></div>
+          </div>
+        </div>
+
+        <!-- SLIDE 9: WHY PRISM -->
+        <div class="slide" id="slide-9">
+          <div class="slide-header">
+            <div class="slide-eyebrow"><span class="dot"></span> The Bottom Line</div>
+            <h2 class="slide-title">Why PRISM &mdash; Why CIP Payroll</h2>
+            <p class="slide-desc">One platform. One source of truth. Built for organizations that want to stop managing systems and start managing people.</p>
+          </div>
+          <div class="strengths-grid" style="margin-bottom:24px">
+            <div class="strength-item"><div class="si-icon">&#128269;</div><div class="si-title">Unified Platform</div><div class="si-body">Onboarding, payroll, benefits, time tracking, and performance &mdash; all in one system. No data siloed across multiple vendors.</div></div>
+            <div class="strength-item"><div class="si-icon">&#9889;</div><div class="si-title">Deep Automation</div><div class="si-body">Clocked hours feed payroll. Benefit elections sync to deductions. Reviews auto-create. The platform eliminates manual hand-offs at every step.</div></div>
+            <div class="strength-item"><div class="si-icon">&#129504;</div><div class="si-title">Built-In Intelligence</div><div class="si-body">Eligibility rules, overtime calculations, compliance checks &mdash; the system catches errors before they become payroll problems.</div></div>
+            <div class="strength-item"><div class="si-icon">&#128241;</div><div class="si-title">Mobile-First Design</div><div class="si-body">Every feature works on any device. Employees can clock in, request time off, and view pay stubs from their phone.</div></div>
+            <div class="strength-item"><div class="si-icon">&#128200;</div><div class="si-title">Scalable Growth</div><div class="si-body">Start with onboarding and payroll. Add benefits, performance management, and recruiting as your organization grows.</div></div>
+            <div class="strength-item"><div class="si-icon">&#127775;</div><div class="si-title">Employee Experience</div><div class="si-body">90&ndash;95% of employee tasks are self-service. Less calls to HR, less paper, less friction &mdash; higher satisfaction and faster onboarding.</div></div>
+          </div>
+
+          <!-- CTA BLOCK -->
+          <div style="background:linear-gradient(135deg,#0C245C 0%,#163D9B 100%);border-radius:var(--radius);padding:32px;text-align:center;margin-bottom:24px">
+            <div style="font-family:'Montserrat',sans-serif;font-size:22px;font-weight:800;color:white;margin-bottom:10px">Ready to See PRISM in <span class="client-name">Your Environment</span>?</div>
+            <div style="font-size:14px;color:rgba(255,255,255,.8);max-width:500px;margin:0 auto 24px;line-height:1.7">Our implementation team will configure PRISM to match your workflows, branding, and organizational structure &mdash; with a phased rollout at your pace.</div>
+            <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap">
+              <button id="proposal-btn" style="background:#FFCC49;color:#0C245C;padding:13px 28px;border-radius:50px;font-size:14px;font-weight:800;font-family:'Montserrat',sans-serif;border:none;cursor:pointer;transition:transform .15s">&#128203; Request a Custom Proposal</button>
+              <a href="mailto:payroll@askcip.com" style="background:rgba(255,255,255,.12);color:white;padding:13px 28px;border-radius:50px;font-size:14px;font-weight:600;border:2px solid rgba(255,255,255,.3);text-decoration:none;display:inline-flex;align-items:center;gap:8px">&#9993;&#65039; payroll@askcip.com</a>
+            </div>
+            <div style="margin-top:20px;font-size:12px;color:rgba(255,255,255,.4)">CIP Payroll &nbsp;&bull;&nbsp; Kelly Holland &nbsp;&bull;&nbsp; payroll@askcip.com</div>
+          </div>
+
+          <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+            <div class="pill"><span class="pill-dot"></span> Implementation Support Included</div>
+            <div class="pill"><span class="pill-dot blue"></span> Phased Rollout Available</div>
+            <div class="pill"><span class="pill-dot gold"></span> Custom Branding Available</div>
+            <div class="pill"><span class="pill-dot"></span> Dedicated Account Manager</div>
+          </div>
+        </div>
+
+      </div><!-- /slide-viewport -->
+    </div><!-- /slide-panel -->
+
+    <!-- SPEAKER PANEL -->
+    <div class="speaker-panel" id="speakerPanel">
+      <div class="sp-header">
+        <div class="sp-title">&#127908; Speaker Notes</div>
+        <div class="sp-subtitle" id="spSlideLabel">Slide 1 of 10</div>
+      </div>
+      <div class="sp-body" id="speakerBody"></div>
+    </div>
+  </div><!-- /main -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-btn" id="prevBtn" disabled>&larr; Previous</button>
+    <div class="nav-center"><div class="progress-dots" id="progressDots"></div></div>
+    <button class="nav-btn primary" id="nextBtn">Next &rarr;</button>
+  </div>
+</div><!-- /app -->
+
+<script>
+const TOTAL_SLIDES = 10;
+let currentSlide = 0;
+let speakerOpen = false;
+let clientName = 'ABC Co.';
+let clientContact = '[Client Contact]';
+
+// ─── CLIENT SETUP ────────────────────────────────────────
+function startDemo() {
+  const cn = document.getElementById('clientInput').value.trim();
+  const cc = document.getElementById('contactInput').value.trim();
+  clientName = cn || 'ABC Co.';
+  clientContact = cc || '[Client Contact]';
+  applyClientName();
+  document.getElementById('clientSetup').style.display = 'none';
+}
+function startDemoDefault() {
+  clientName = 'ABC Co.';
+  clientContact = '[Client Contact]';
+  applyClientName();
+  document.getElementById('clientSetup').style.display = 'none';
+}
+function applyClientName() {
+  document.querySelectorAll('.client-name').forEach(el => el.textContent = clientName);
+  document.querySelectorAll('.client-contact').forEach(el => el.textContent = clientContact);
+  // Update performance avatar initials
+  const initials = clientContact.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+  const av = document.getElementById('perf-initials');
+  if (av && initials) av.textContent = initials;
+  // Pre-fill proposal company
+  const pfCo = document.getElementById('pf-company');
+  if (pfCo) pfCo.value = clientName;
+  // Update date
+  const now = new Date();
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  const el = document.getElementById('demo-date');
+  if (el) el.textContent = now.toLocaleDateString('en-US', { month:'long', year:'numeric' });
+  const dd = document.getElementById('dash-date-display');
+  if (dd) dd.textContent = now.toLocaleDateString('en-US', opts);
+  // Update speaker notes
+  renderSpeakerNotes(currentSlide);
+}
+// ─── EVENT LISTENERS (no inline handlers — SharePoint compatible) ─
+function setupEventListeners() {
+  // Client setup screen
+  document.getElementById('cs-btn').addEventListener('click', startDemo);
+  document.getElementById('cs-skip').addEventListener('click', startDemoDefault);
+  document.getElementById('clientInput').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('contactInput').focus(); });
+  document.getElementById('contactInput').addEventListener('keydown', e => { if(e.key==='Enter') startDemo(); });
+
+  // Speaker toggle
+  document.getElementById('speakerToggle').addEventListener('click', toggleSpeaker);
+
+  // Bottom nav
+  document.getElementById('prevBtn').addEventListener('click', prevSlide);
+  document.getElementById('nextBtn').addEventListener('click', nextSlide);
+
+  // Section nav — data-slide attributes
+  document.querySelectorAll('.section-nav button[data-slide]').forEach(btn => {
+    btn.addEventListener('click', () => goTo(parseInt(btn.dataset.slide)));
+  });
+
+  // Proposal modal
+  document.getElementById('pm-close').addEventListener('click', closeProposal);
+  document.getElementById('pm-close-success').addEventListener('click', closeProposal);
+  document.getElementById('pm-submit').addEventListener('click', submitProposal);
+  document.getElementById('proposal-btn').addEventListener('click', openProposal);
+  document.getElementById('proposal-btn').addEventListener('mouseover', function(){ this.style.transform='scale(1.04)'; });
+  document.getElementById('proposal-btn').addEventListener('mouseout', function(){ this.style.transform='none'; });
+  document.getElementById('proposalModal').addEventListener('click', function(e){ if(e.target===this) closeProposal(); });
+
+  // Module checkboxes
+  document.querySelectorAll('.pm-mod').forEach(label => {
+    label.addEventListener('click', () => toggleMod(label));
+  });
+}
+
+// ─── PROPOSAL MODAL ──────────────────────────────────────────────
+function openProposal() {
+  const pfCo = document.getElementById('pf-company');
+  if (pfCo) pfCo.value = clientName;
+  document.getElementById('proposalModal').classList.add('open');
+}
+function closeProposal() {
+  document.getElementById('proposalModal').classList.remove('open');
+  document.getElementById('proposalForm').style.display = 'block';
+  document.getElementById('proposalSuccess').style.display = 'none';
+}
+function toggleMod(label) {
+  const cb = label.querySelector('input[type=checkbox]');
+  cb.checked = !cb.checked;
+  label.classList.toggle('checked', cb.checked);
+}
+function submitProposal() {
+  const email = document.getElementById('pf-email').value.trim();
+  const employees = document.getElementById('pf-employees').value;
+  const cycle = document.getElementById('pf-cycle').value;
+  if (!email) { alert('Please enter your contact email.'); return; }
+  if (!employees) { alert('Please enter your number of employees.'); return; }
+  if (!cycle) { alert('Please select a payroll cycle.'); return; }
+  const modules = [...document.querySelectorAll('.pm-mod input:checked')].map(c => c.value).join(', ');
+  const notes = document.getElementById('pf-notes').value;
+  const subject = encodeURIComponent('PRISM Proposal Request - ' + clientName);
+  const body = encodeURIComponent(
+    'Company: ' + clientName + '\n' +
+    'Contact Email: ' + email + '\n' +
+    'Employees: ' + employees + '\n' +
+    'Payroll Cycle: ' + cycle + '\n' +
+    'Modules: ' + (modules || 'Not specified') + '\n' +
+    'Notes: ' + (notes || 'None') + '\n'
+  );
+  window.location.href = 'mailto:payroll@askcip.com?subject=' + subject + '&body=' + body;
+  document.getElementById('ps-email').textContent = email;
+  document.getElementById('proposalForm').style.display = 'none';
+  document.getElementById('proposalSuccess').style.display = 'block';
+}
+// (proposalModal backdrop click wired in setupEventListeners)
+
+// ─── NAVIGATION ──────────────────────────────────────────
+function init() {
+  buildProgressDots();
+  updateUI();
+  renderSpeakerNotes(currentSlide);
+}
+function buildProgressDots() {
+  const c = document.getElementById('progressDots');
+  c.innerHTML = '';
+  for (let i = 0; i < TOTAL_SLIDES; i++) {
+    const d = document.createElement('div');
+    d.className = 'prog-dot' + (i===0?' active':'');
+    d.title = 'Slide '+(i+1);
+    d.addEventListener('click', (function(n){ return function(){ goTo(n); }; })(i));
+    c.appendChild(d);
+  }
+}
+function goTo(n) {
+  if (n<0||n>=TOTAL_SLIDES) return;
+  document.getElementById('slide-'+currentSlide).classList.remove('active');
+  currentSlide = n;
+  document.getElementById('slide-'+currentSlide).classList.add('active');
+  updateUI();
+  renderSpeakerNotes(currentSlide);
+  document.querySelector('.slide-viewport').scrollTop = 0;
+}
+function nextSlide(){goTo(currentSlide+1)}
+function prevSlide(){goTo(currentSlide-1)}
+function updateUI() {
+  document.getElementById('slideCounter').textContent = 'Slide '+(currentSlide+1)+' of '+TOTAL_SLIDES;
+  document.getElementById('spSlideLabel').textContent = 'Slide '+(currentSlide+1)+' of '+TOTAL_SLIDES;
+  document.getElementById('prevBtn').disabled = currentSlide===0;
+  const nb = document.getElementById('nextBtn');
+  if (currentSlide===TOTAL_SLIDES-1){nb.textContent='Done \u2713';nb.disabled=true;}
+  else{nb.innerHTML='Next &rarr;';nb.disabled=false;}
+  document.querySelectorAll('.prog-dot').forEach((d,i)=>d.classList.toggle('active',i===currentSlide));
+  document.querySelectorAll('.section-nav button[data-slide]').forEach(b=>{
+    const i = parseInt(b.dataset.slide);
+    b.classList.toggle('active',i===currentSlide);
+    if(i===currentSlide) b.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  });
+}
+
+// ─── SPEAKER NOTES ────────────────────────────────────────
+function toggleSpeaker(){
+  speakerOpen=!speakerOpen;
+  document.getElementById('speakerPanel').classList.toggle('open',speakerOpen);
+  document.getElementById('speakerToggle').classList.toggle('active',speakerOpen);
+}
+const speakerNotes=[
+  {sections:[{title:"Opening",script:`<p>Welcome, and thank you for your time today. I'm going to walk you through PRISM &mdash; CIP Payroll's all-in-one HR and Payroll platform. This demo was built specifically for <strong>${clientName}</strong>.</p><p>Feel free to stop me at any point with questions &mdash; this is a conversation, not a presentation.</p>`,tip:{label:"Set the stage",text:"Confirm screen visibility. Ask if they prefer you drive or if they'd like to explore together."}},{title:"Agenda",script:`<p>Today we'll cover six core areas: platform access, employee onboarding, the self-service dashboard, time and attendance, benefits enrollment, and performance management.</p>`,tip:{label:"Timing",text:"Full demo runs 35&ndash;45 min. If time is short, prioritize Onboarding and Dashboard slides."}}]},
+  {sections:[{title:"Platform Access",script:`<p>PRISM is 100% web-based. There is nothing to install locally on any computer. Your team at <strong>${clientName}</strong> accesses everything from any device with an internet connection.</p><p>It's fully mobile responsive &mdash; employees can log in from their phone browser, or download the app from the Apple App Store or Google Play Store.</p>`,tip:{label:"IT objection",text:"'Nothing is installed locally, so your IT team has nothing to manage on end-user devices.'"}},{title:"Mobile Experience",script:`<p>Some employees prefer the app; others are comfortable with the mobile browser. Both provide the full PRISM experience. It really comes down to preference.</p>`,tip:{label:"Key differentiator",text:"Emphasize flexibility. This matters especially for field or remote workers."}}]},
+  {sections:[{title:"Initiating Onboarding",script:`<p>Once a hire decision is made, an admin enters the new employee's name and email. The system auto-sends a welcome email with an onboarding link. From there, the new hire works through a step-by-step wizard with no guesswork.</p>`,tip:{label:"Highlight",text:"Stress the 'no guesswork' experience. Progress indicators show exactly what's complete and what's pending."}},{title:"I-9 & Documentation",script:`<p>The I-9 is handled in two steps. The employee completes attestation and uploads documents. Step two: the admin logs in and verifies physical documents from the lists. Fully digital and audit-ready.</p>`,tip:{label:"Compliance",text:"No paper I-9 files to manage or misplace. Audit-ready at any time."}},{title:"W-4 & Direct Deposit",script:`<p>Direct deposit is configured during onboarding &mdash; multiple accounts, multiple methods. For the W-4, the system converts the IRS form into plain-English questions and auto-generates the official document. State forms work the same way.</p>`,tip:{label:"Pain point solved",text:"HR teams waste hours chasing incorrect W-4s. PRISM eliminates that entirely."}}]},
+  {sections:[{title:"The Employee Dashboard",script:`<p>After login, employees land here &mdash; their personal command center. Research shows 90 to 95 percent of employee HR tasks can be completed right here without involving HR. ${clientName}'s employees will see their hours, PTO balance, next payday, and any open action items at a glance.</p>`,tip:{label:"Engagement tip",text:"Ask: 'How many employee calls or emails does your HR team handle per week for pay stub questions or PTO balances?' Then show how PRISM eliminates those."}},{title:"Quick Actions",script:`<p>From the dashboard: clock in/out, request time off, view pay stubs, update W-4, enroll in benefits, access the directory. The goal is employee ownership of their own information &mdash; freeing HR for higher-value work.</p>`,tip:{label:"Manager view",text:"Managers see a different dashboard with team timesheets, approval queues, and review status."}}]},
+  {sections:[{title:"Clocking In and Out",script:`<p>Time and attendance is built directly into PRISM. Employees clock in and out with a single click from the dashboard or mobile app. They see accumulated hours in real time.</p>`,tip:{label:"Hardware note",text:"If they use a physical time clock or biometric system, ask upfront &mdash; PRISM integrates with many hardware solutions."}},{title:"Payroll Feed & Overtime",script:`<p>Those hours feed directly into payroll automatically &mdash; no spreadsheets, no manual calculations, no re-entry. If an employee crosses the overtime threshold, the system calculates it automatically. Salaried exempt employees simply don't clock in.</p>`,tip:{label:"Key selling point",text:"Time entry errors are one of the most common payroll mistakes. Automated feeds eliminate that risk."}},{title:"Geolocation",script:`<p>For remote or field employees, optional geolocation tracking records GPS location at clock-in/out, shown as a Google Map pin. Entirely configurable. It only captures location at the moment of clock-in/out &mdash; not continuous tracking.</p>`,tip:{label:"Privacy note",text:"Lead with 'optional' and 'configurable' to address privacy concerns proactively."}}]},
+  {sections:[{title:"Benefits Enrollment",script:`<p>Benefits enrollment in PRISM is guided &mdash; a wizard walks employees through each benefit type, shows their options, and allows side-by-side plan comparison before elections. No confusion about what's available or what it costs.</p>`,tip:{label:"Broker note",text:"'PRISM works alongside your existing broker relationship. We handle the enrollment platform; your broker advises on plan design.'"}},{title:"Eligibility Intelligence",script:`<p>This is one of PRISM's most powerful features: the built-in eligibility rules engine. If an employee tries to enroll in both an HSA and a healthcare FSA &mdash; which the IRS prohibits &mdash; the system blocks it automatically. It catches compliance issues before they happen.</p>`,tip:{label:"Compliance angle",text:"HSA/FSA conflicts are a real, common mistake in manual enrollment. PRISM makes it impossible."}},{title:"Auto Payroll Sync",script:`<p>Once enrollment is complete and signed off, those deductions automatically appear in payroll. No spreadsheet, no manual entry, no risk of benefits and payroll being out of sync. We support medical, dental, vision, HSA, FSA, 401(k), STD, LTD, and life insurance &mdash; all native.</p>`,tip:{label:"Ask the question",text:"'Today, how does your benefits team communicate election data to your payroll processor? How long does that take?' Then show how PRISM makes it instantaneous."}}]},
+  {sections:[{title:"Pay Stubs On Demand",script:`<p>Every employee has 24/7 access to their complete pay stub history. View, download, or print any prior statement &mdash; without calling HR. This alone eliminates a significant portion of routine HR inquiries.</p>`,tip:{label:"Common drain",text:"'How often does your HR team get requests for old pay stubs?' Most orgs report 10&ndash;20/month. PRISM reduces those to zero."}},{title:"W-2 & W-4 Self-Service",script:`<p>W-2s are generated and available for employee download at year-end &mdash; no mailing delays. And employees can update their W-4 withholdings anytime throughout the year. The update takes effect on the very next payroll run.</p>`,tip:{label:"Year-end prep",text:"W-2 distribution through the portal dramatically reduces the cost and logistics of paper mailing."}}]},
+  {sections:[{title:"Auto-Generated Org Chart",script:`<p>The organizational chart builds itself from reporting relationships in PRISM. From day one, it's accurate. When someone is promoted, transfers, or leaves, the chart updates automatically. No manual maintenance, no outdated diagram in a PowerPoint file.</p>`,tip:{label:"Demo moment",text:"Click any employee node (like Michael Scott) to show you can drill into their profile, see direct reports, and navigate the hierarchy."}},{title:"Directory & Social",script:`<p>The company directory lets anyone quickly find a colleague by name, role, or department &mdash; great as ${clientName} grows. The peer recognition feature lets employees publicly praise coworkers right in the platform. And it syncs with Outlook and Google Calendar for time off, birthdays, and company events.</p>`,tip:{label:"Culture angle",text:"Recognition features are particularly well-received by HR leaders focused on employee engagement and retention."}}]},
+  {sections:[{title:"Configurable Reviews",script:`<p>Performance management in PRISM is built for flexibility. Custom development plans, a pre-built competency library you can modify, and different review templates for annual reviews, quarterly check-ins, and new hire 90-day evaluations &mdash; all with different questions and scoring.</p>`,tip:{label:"Key question",text:"'What does your current performance review process look like? Word documents? A separate platform? Email?' Then position PRISM as the consolidation."}},{title:"Review Workflow",script:`<p>The flow: employee self-assessment &rarr; manager adds ratings and feedback &rarr; manager optionally hides score until the discussion &rarr; goals set &rarr; electronic sign-off chain: employee, manager, HR. Fully documented and auditable.</p>`,tip:{label:"Bonus use cases",text:"PRISM's performance module also supports PIPs, grant reviews, new hire satisfaction surveys, and employee investigation documentation."}},{title:"Automation & Roadmap",script:`<p>Set an annual review for March 1 &mdash; the system auto-creates next year's review for March 1. No one has to remember. Also coming in 2026: Compensation Management for recommending pay changes within the review workflow, Expense Reimbursement, and International Payroll.</p>`,tip:{label:"Roadmap note",text:"Mentioning upcoming features shows PRISM is actively being developed and that ${clientName} would be growing into a more capable platform."}}]},
+  {sections:[{title:"Summarizing Value",script:`<p>What we've shown today isn't a collection of tools stitched together &mdash; it's one fully integrated platform. Every module shares the same employee record. When something changes in one area, every other area knows immediately.</p><p>For <strong>${clientName}</strong>: less time on administrative tasks, more self-sufficient employees, more accurate payroll, and significantly reduced compliance risk.</p>`,tip:{label:"Tailor the close",text:"Reference specific pain points mentioned earlier. If they said 'paper I-9s,' close on I-9. If they said 'benefits headaches,' close on benefits sync."}},{title:"Next Steps",script:`<p>We typically recommend a phased rollout &mdash; start with onboarding and payroll, get your team comfortable, then layer in benefits, time tracking, and performance at your pace. Our implementation team handles all configuration, employee data import, and admin training.</p>`,tip:{label:"Closing ask",text:"'Based on what you've seen, where does this land for you? Are there specific modules that feel most urgent for ${clientName}?' Then listen, and define a next step before you end the call."}},{title:"Proposal & Questions",script:`<p>I'd love to put together a custom proposal for <strong>${clientName}</strong>. Use the button on this slide to fill out a quick form &mdash; give me your headcount, payroll cycle, and which modules you want quoted, and we'll have something back to you within one business day.</p><p>What questions do you have for me right now?</p>`,tip:{label:"Always end with a question",text:"Don't close by saying 'let me know if you have questions.' Ask a direct question requiring a response. The goal is a defined next step before you leave the call."}}]}
+];
+
+function renderSpeakerNotes(idx) {
+  const body = document.getElementById('speakerBody');
+  const notes = speakerNotes[idx];
+  if(!notes){body.innerHTML='<p style="color:rgba(255,255,255,.4);font-size:13px">No notes for this slide.</p>';return;}
+  let html='';
+  for(const sec of notes.sections){
+    const script = sec.script
+      .replace(/\$\{clientName\}/g, clientName)
+      .replace(/\$\{clientContact\}/g, clientContact);
+    html+=`<div class="sp-section"><div class="sp-section-title">${sec.title}</div><div class="sp-script">${script}</div>`;
+    if(sec.tip) html+=`<div class="sp-tip"><strong>&#128161; ${sec.tip.label}</strong>${sec.tip.text.replace(/\$\{clientName\}/g,clientName)}</div>`;
+    html+='</div>';
+  }
+  body.innerHTML=html;
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT') return;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();nextSlide();}
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();prevSlide();}
+  if(e.key==='s'||e.key==='S') toggleSpeaker();
+  if(e.key==='Escape') closeProposal();
+});
+
+setupEventListeners();
+init();
+</script>
+</body>
+</html>
